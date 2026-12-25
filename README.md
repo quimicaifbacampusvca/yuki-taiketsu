@@ -26,3 +26,7 @@ Ao final dos oito turnos, as cartas ocultas são reveladas. A maioria de cartas 
 ## Desenvolvimento
 
 Este repositório é a base para a versão digital. O manual oficial fornecido pelo autor é a referência para a implementação das regras. Mecânicas digitais, identidade visual e modalidades adicionais serão documentadas conforme forem desenvolvidas.
+
+## Estudo visual das cartas
+
+A prévia inicial em [preview/cartas.html](preview/cartas.html) apresenta as frentes e versos das 7 classes e dos 21 compostos. Abra o arquivo HTML localmente no navegador para alternar frentes/versos e filtrar por classe. Este é um estudo visual para revisão antes da implementação da partida.
