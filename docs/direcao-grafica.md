@@ -55,3 +55,7 @@ Cada medalhão molecular é uma peça independente derivada diretamente da arte 
 Dimensões sugeridas, não homologadas: centrais 70 × 120 mm, menores 44 × 67 mm, medalhões 22–25 mm. A complexidade ornamental pode acompanhar o número de compostos por classe, sem sugerir importância química superior. Paletas exatas, pontuações, dimensões e artes finais permanecem abertas à homologação.
 
 A prévia antiga em preview/cartas.html e a implementação anterior do motor não são referências atualizadas para esta direção. Este registro não altera código, regras ou inventário implementado.
+
+## Composição central homologada — proposta C
+
+Adotar dois escudos integrados e espelhados por rotação de 180°, um orientado para cada jogador. Os escudos compartilham a mesma identidade molecular da classe e formam uma composição contínua. Cada lado apresenta o nome e a estrutura funcional em orientação legível para seu jogador. Um único medalhão independente ocupa a união dos escudos no estado neutro ou o interior do escudo correspondente à vantagem/domínio, conforme as regras. Reservar áreas livres para o marcador sem ocultar informações químicas essenciais. Simplificar molduras externas e concentrar ornamentação nos escudos e medalhão, evitando duplicação excessiva de detalhes. Validar a leitura das nove cartas lado a lado antes de homologar as artes finais. Esta decisão substitui a composição anterior de escudo único; não altera regras ou pontuações.
