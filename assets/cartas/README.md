@@ -41,3 +41,7 @@ A matriz visual dos medalhões é o Anhangá: xilogravura minimalista, fundo esc
 ## Conjunto: Cetona — Cuca
 
 `cetona/`: carta central (4 pontos, carbonila interna em representação estrutural), marcador Cuca, propanona, butan-2-ona, ciclopentanona e ciclohexanona. Relíquia: caldeirão ancestral de bronze com duas alças e escamas. Paisagem pantanosa noturna em azul-ardósia, névoa prateada e aguapés; etiquetas com um entalhe de escamas acima e outro abaixo do nome. As quatro estruturas químicas foram conferidas, incluindo anéis saturados de cinco e seis carbonos com carbonila endocíclica. O medalhão padronizado já integra a pasta, em WebP RGBA 1254 × 1254. As cartas mantêm dimensões originais em WebP.
+
+## Conjunto: Amida — Uirapuru
+
+`amida/`: carta central (2 pontos, grupo representativo de amida primária), marcador Uirapuru em xilogravura minimalista, propanamida e 2-pirrolidona. Relíquia: pena da plumagem, exclusiva da área central das auxiliares, sem pena solta na carta central. Floresta amazônica ao amanhecer em rosa queimado, malva e cobre; etiquetas com um entalhe de pena acima e outro abaixo do nome. Estruturas conferidas: amida primária acíclica e lactama de cinco membros. WebP preserva resolução original, marcador 1254 × 1254 com alfa.
