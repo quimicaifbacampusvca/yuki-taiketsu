@@ -1,0 +1,46 @@
+{
+  "A": {
+    "1": {
+      "acao": "oculta",
+      "frente": "assets/marcadores-acao/jogador-a/jogador-a-01-oculta-frente.webp",
+      "verso": "assets/marcadores-acao/jogador-a/jogador-a-01-oculta-verso.webp"
+    },
+    "2": {
+      "acao": "corte",
+      "frente": "assets/marcadores-acao/jogador-a/jogador-a-02-corte-frente.webp",
+      "verso": "assets/marcadores-acao/jogador-a/jogador-a-02-corte-verso.webp"
+    },
+    "3": {
+      "acao": "oferta",
+      "frente": "assets/marcadores-acao/jogador-a/jogador-a-03-oferta-frente.webp",
+      "verso": "assets/marcadores-acao/jogador-a/jogador-a-03-oferta-verso.webp"
+    },
+    "4": {
+      "acao": "pares",
+      "frente": "assets/marcadores-acao/jogador-a/jogador-a-04-pares-frente.webp",
+      "verso": "assets/marcadores-acao/jogador-a/jogador-a-04-pares-verso.webp"
+    }
+  },
+  "B": {
+    "1": {
+      "acao": "oculta",
+      "frente": "assets/marcadores-acao/jogador-b/jogador-b-01-oculta-frente.webp",
+      "verso": "assets/marcadores-acao/jogador-b/jogador-b-01-oculta-verso.webp"
+    },
+    "2": {
+      "acao": "corte",
+      "frente": "assets/marcadores-acao/jogador-b/jogador-b-02-corte-frente.webp",
+      "verso": "assets/marcadores-acao/jogador-b/jogador-b-02-corte-verso.webp"
+    },
+    "3": {
+      "acao": "oferta",
+      "frente": "assets/marcadores-acao/jogador-b/jogador-b-03-oferta-frente.webp",
+      "verso": "assets/marcadores-acao/jogador-b/jogador-b-03-oferta-verso.webp"
+    },
+    "4": {
+      "acao": "pares",
+      "frente": "assets/marcadores-acao/jogador-b/jogador-b-04-pares-frente.webp",
+      "verso": "assets/marcadores-acao/jogador-b/jogador-b-04-pares-verso.webp"
+    }
+  }
+}
