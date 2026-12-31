@@ -1,0 +1,27 @@
+name: Prévia da mesa
+on:
+  push:
+    branches: [previa/arena-valentia]
+    paths: ['previa/**', '.github/workflows/previa.yml']
+permissions:
+  contents: read
+jobs:
+  mesa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node previa/test.mjs
+      - run: npm install --prefix previa --ignore-scripts --no-save playwright-core@1.51.1
+      - run: |
+          python3 -m http.server 9000 --bind 127.0.0.1 >/tmp/yuki.log 2>&1 &
+          node previa/browser-test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: previa-mesa
+          path: proof/
+          retention-days: 7

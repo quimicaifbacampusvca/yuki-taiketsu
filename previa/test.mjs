@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict'
+import {existsSync} from 'node:fs'
+import {round,actor,play,bot,publicView,score,families,shuffle,leader} from './engine.mjs'
+import {viewerSeats,portraitSeat} from './valentia.js'
+for(const seat of viewerSeats(2))assert.equal(portraitSeat(seat.slot,seat.slot).position,'bottom')
+for(const f of families){
+ const dir=f.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replaceAll(' ','-')
+ for(const k of ['central-'+f.id,'marcador-'+f.id,'verso-'+f.id,...f.cards])
+  assert(existsSync(new URL('../assets/cartas/'+dir+'/'+k+'.webp',import.meta.url)),k)
+}
+let seed=723
+const rng=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+for(let trial=0;trial<500;trial++){
+ const s=round(rng)
+ assert.equal(s.out.length,9)
+ assert.equal(s.deck.length,8)
+ assert(!play(s,'pick',0))
+ assert(!play(s,'take',0))
+ assert(!play(s,'confirm'))
+ let limit=80
+ while(s.phase!=='end'&&--limit){
+  const v=publicView(s),json=JSON.stringify(v)
+  for(const c of [...s.out,...s.deck,...s.hands.flat(),...s.secret.flat(),...s.discard])assert(!json.includes('"'+c+'"'))
+  if(s.phase==='select'){
+   assert(!play(s,'draw'))
+   assert(!play(s,'pick',-1))
+   for(const n of s.used[s.active])assert(!play(s,'action',n))
+   if(!s.action)assert(!play(s,'pick',0))
+  }
+  if(s.phase==='offer'){
+   assert(!play(s,'draw'))
+   assert(!play(s,'action',2))
+   assert(!play(s,'take',9))
+   assert.equal(actor(s),1-s.active)
+   assert.equal(s.groups.length,s.action===3?3:2)
+  }
+  assert(play(s,...bot(v,rng)))
+ }
+ assert(limit)
+ assert.equal(s.log.length,8)
+ assert.equal(s.table.flat().length,16)
+ assert.equal(s.discard.length,4)
+ assert.equal(s.hands.flat().length+s.deck.length,0)
+ assert.equal(new Set([...s.table.flat(),...s.out,...s.discard]).size,29)
+ for(const j of [0,1])assert.deepEqual([...s.used[j]].sort(),[1,2,3,4])
+ assert.equal(score(s,0).points+score(s,1).points,29-families.filter(f=>leader(s,f)===-1).reduce((sum,f)=>sum+f.cards.length,0))
+}
+console.log('500 rodadas completas · sigilo, ações, alocação e contagem verificados')
