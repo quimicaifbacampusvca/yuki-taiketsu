@@ -1,10 +1,11 @@
 # Artes das classes orgânicas — nova direção visual
 
-Coleção de artes originais de fantasia naturalista brasileira. As nove classes reúnem 56 arquivos WebP, com 9 frentes e 9 versos de cartas centrais, 9 medalhões e 29 cartas auxiliares.
+Coleção de artes originais de fantasia naturalista brasileira. As nove classes reúnem 57 arquivos WebP, com 9 frentes e 9 versos de cartas centrais, 9 medalhões, 29 frentes auxiliares e 1 verso comum.
 
 - Carta central: guardião em destaque, nome e pontuação em etiquetas opostas, grupo funcional legível.
 - Versos das centrais — cada pasta contém o par `central-<guardião>.webp` e `verso-<guardião>.webp`. O verso amplia a paisagem da frente e preserva o guardião, sem faixas, pontuação ou fórmula. Os nove versos medem 958 × 1642 pixels.
 - Marcador: medalhão circular que retoma o guardião, fundo externo transparente.
+- Verso comum das 29 auxiliares — `verso-auxiliar.webp` (1024 × 1536 px), com nome em marfim, estrela dourada e folhas discretas nos cantos. Use o mesmo arquivo em todas as classes para preservar o sigilo.
 - Auxiliares: relíquia da carta central, mesma ambientação e paleta da família, estrutura química em destaque na parte inferior. A única faixa fica no canto superior direito e traz a pontuação da classe, o nome vertical do composto e um entalhe acima e outro abaixo do nome. A altura acompanha o comprimento do nome.
 - Produzir e verificar uma carta por vez. Preservar a representação química convencional (topologia, heteroátomos, multiplicidade das ligações), mesmo com o acabamento artístico personalizado.
 - Arquivos WebP mantêm as dimensões originais; central 958×1642, auxiliares 1017×1546, 1017×1547 ou 1021×1541, marcador 1254×1254 com alfa. Dimensões físicas de impressão ainda não definidas.
