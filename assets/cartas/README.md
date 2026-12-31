@@ -33,3 +33,11 @@ WebP em resolução original: carta central 958×1642, marcador 1254×1254 com a
 ## Conjunto: Amina — Saci-Pererê
 
 `amina/`: carta central (3 pontos, nitrogênio trivalente em símbolo minimalista), marcador Saci-Pererê, propan-1-amina, N-metiletanamina e piperidina. Relíquia: gorro carmesim com bordado dourado de três espirais. Bambuzal ao crepúsculo violeta, com redemoinhos e folhas; etiquetas com uma tripla espiral violeta acima e outra abaixo do nome. Estruturas conferidas: amina primária, secundária acíclica e secundária cíclica de seis membros. WebP conserva dimensões originais e canal alfa do marcador.
+
+## Padronização dos medalhões — 31/12/2026
+
+A matriz visual dos medalhões é o Anhangá: xilogravura minimalista, fundo escuro uniforme da classe, gravura de alto contraste predominantemente em marfim, no máximo um acento cromático, aro circular simples de marfim, sem efeito metálico, sem cenário, sem texto e sem excesso de detalhes. Exterior transparente; WebP RGBA de 1254 × 1254. Anhangá, Boitatá e Iara permanecem com suas artes aprovadas. Curupira (castanho/âmbar) e Saci (violeta/carmesim) receberam novas versões nos mesmos caminhos, sem alterar cartas centrais ou auxiliares.
+
+## Conjunto: Cetona — Cuca (em produção)
+
+`cetona/marcador-cuca.webp`: medalhão em azul-ardósia escuro, marfim e pequeno acento dourado, perfil da Cuca e caldeirão simplificado. Carta central e quatro auxiliares serão integradas após a aprovação do conjunto. Somente o medalhão atualizado já integra esta pasta.
