@@ -21,3 +21,7 @@ A coleção prevista segue a distribuição mais recente aprovada: alceno 5, ét
 A relíquia é o fragmento de cauda com duas trilhas de fogo dourado, ambientado no cerrado ao entardecer. A etiqueta de cada família tem ornamentos próprios: para alceno, um par de chamas onduladas acima e outro abaixo do nome, sem duplicação. A carta central repete os mesmos entalhes nos dois sentidos. As estruturas químicas foram conferidas e a grafia CICLOEXENO é a versão final da carta.
 
 WebP em resolução original: carta central 958×1642, marcador 1254×1254 com alfa e auxiliares 1017×1546 ou 1017×1547. O dimensionamento físico final será padronizado na etapa de impressão.
+
+## Conjunto: Éter — Iara
+
+`eter/`: carta central (3 pontos, símbolo —O—), marcador Iara, metoxietano, etoxietano e tetraidrofurano. Relíquia: dois arcos de madrepérola unidos por uma pérola azul-turquesa. Paisagem fluvial noturna em azul-petróleo; etiquetas com um entalhe de ondas e pérola acima e outro abaixo do nome. Estruturas em bastão conferidas: éter assimétrico, simétrico e cíclico de cinco membros. WebP preserva resolução original e canal alfa do marcador.
