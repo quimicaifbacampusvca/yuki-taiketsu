@@ -38,6 +38,6 @@ WebP em resolução original: carta central 958×1642, marcador 1254×1254 com a
 
 A matriz visual dos medalhões é o Anhangá: xilogravura minimalista, fundo escuro uniforme da classe, gravura de alto contraste predominantemente em marfim, no máximo um acento cromático, aro circular simples de marfim, sem efeito metálico, sem cenário, sem texto e sem excesso de detalhes. Exterior transparente; WebP RGBA de 1254 × 1254. Anhangá, Boitatá e Iara permanecem com suas artes aprovadas. Curupira (castanho/âmbar) e Saci (violeta/carmesim) receberam novas versões nos mesmos caminhos, sem alterar cartas centrais ou auxiliares.
 
-## Conjunto: Cetona — Cuca (em produção)
+## Conjunto: Cetona — Cuca
 
-`cetona/marcador-cuca.webp`: medalhão em azul-ardósia escuro, marfim e pequeno acento dourado, perfil da Cuca e caldeirão simplificado. Carta central e quatro auxiliares serão integradas após a aprovação do conjunto. Somente o medalhão atualizado já integra esta pasta.
+`cetona/`: carta central (4 pontos, carbonila interna em representação estrutural), marcador Cuca, propanona, butan-2-ona, ciclopentanona e ciclohexanona. Relíquia: caldeirão ancestral de bronze com duas alças e escamas. Paisagem pantanosa noturna em azul-ardósia, névoa prateada e aguapés; etiquetas com um entalhe de escamas acima e outro abaixo do nome. As quatro estruturas químicas foram conferidas, incluindo anéis saturados de cinco e seis carbonos com carbonila endocíclica. O medalhão padronizado já integra a pasta, em WebP RGBA 1254 × 1254. As cartas mantêm dimensões originais em WebP.
