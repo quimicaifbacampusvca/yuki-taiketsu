@@ -25,3 +25,7 @@ WebP em resolução original: carta central 958×1642, marcador 1254×1254 com a
 ## Conjunto: Éter — Iara
 
 `eter/`: carta central (3 pontos, símbolo —O—), marcador Iara, metoxietano, etoxietano e tetraidrofurano. Relíquia: dois arcos de madrepérola unidos por uma pérola azul-turquesa. Paisagem fluvial noturna em azul-petróleo; etiquetas com um entalhe de ondas e pérola acima e outro abaixo do nome. Estruturas em bastão conferidas: éter assimétrico, simétrico e cíclico de cinco membros. WebP preserva resolução original e canal alfa do marcador.
+
+## Conjunto: Aldeído — Curupira
+
+`aldeido/`: carta central (4 pontos, carbonila terminal em representação estrutural), marcador Curupira, metanal, etanal, propanal e benzaldeído. O benzaldeído substitui o ciclopropanocarbaldeído por decisão de legibilidade da etiqueta vertical, conservando uma estrutura cíclica aromática. Relíquia: cajado de madeira com semente de âmbar luminosa. Paisagem de floresta tropical matinal com ipê amarelo, etiquetas com uma semente acima e outra abaixo do nome. Estruturas químicas conferidas. WebP preserva dimensões originais e transparência do marcador.
