@@ -1,18 +1,18 @@
 # Artes das classes orgânicas — nova direção visual
 
-Coleção de artes originais de fantasia naturalista brasileira. O conjunto-piloto é Álcool — Anhangá, com um cervo branco e uma galhada com gota dourada como relíquia visual.
+Coleção de artes originais de fantasia naturalista brasileira. As nove classes reúnem 47 arquivos WebP, com 9 cartas centrais, 9 medalhões e 29 cartas auxiliares.
 
 - Carta central: guardião em destaque, nome e pontuação em etiquetas opostas, grupo funcional legível.
 - Marcador: medalhão circular que retoma o guardião, fundo externo transparente.
-- Auxiliares: relíquia da carta central, mesma ambientação e paleta da família, nome vertical, estrutura química em destaque na parte inferior, sem pontuação.
+- Auxiliares: relíquia da carta central, mesma ambientação e paleta da família, estrutura química em destaque na parte inferior. A única faixa fica no canto superior direito e traz a pontuação da classe, o nome vertical do composto e um entalhe acima e outro abaixo do nome. A altura acompanha o comprimento do nome.
 - Produzir e verificar uma carta por vez. Preservar a representação química convencional (topologia, heteroátomos, multiplicidade das ligações), mesmo com o acabamento artístico personalizado.
-- Arquivos WebP mantêm as dimensões originais; central 958×1642, auxiliares 1017×1546, marcador 1254×1254 com alfa. Dimensões físicas de impressão ainda não definidas.
+- Arquivos WebP mantêm as dimensões originais; central 958×1642, auxiliares 1017×1546, 1017×1547 ou 1021×1541, marcador 1254×1254 com alfa. Dimensões físicas de impressão ainda não definidas.
 
 ## Conjunto-piloto: Álcool
 
 `alcool/`: carta central (pontuação 4, R–OH), marcador Anhangá, metanol, etanol, propan-1-ol e ciclohexanol. Apenas as versões finais conferidas, sem os ensaios intermediários.
 
-A coleção prevista segue a distribuição mais recente aprovada: alceno 5, éter 3, aldeído 4, amina 3, cetona 4, amida 2, álcool 4, éster 2, ácido carboxílico 2 (29 auxiliares). As associações entre classes e guardiões serão desenvolvidas separadamente. Este registro não altera regras, código ou documentação anterior de mecânicas.
+A coleção segue a distribuição mais recente aprovada: alceno 5, éter 3, aldeído 4, amina 3, cetona 4, amida 2, álcool 4, éster 2, ácido carboxílico 2 (29 auxiliares). Este registro não altera regras, código ou documentação anterior de mecânicas.
 
 ## Conjunto: Alceno — Boitatá
 
@@ -45,3 +45,11 @@ A matriz visual dos medalhões é o Anhangá: xilogravura minimalista, fundo esc
 ## Conjunto: Amida — Uirapuru
 
 `amida/`: carta central (2 pontos, grupo representativo de amida primária), marcador Uirapuru em xilogravura minimalista, propanamida e 2-pirrolidona. Relíquia: pena da plumagem, exclusiva da área central das auxiliares, sem pena solta na carta central. Floresta amazônica ao amanhecer em rosa queimado, malva e cobre; etiquetas com um entalhe de pena acima e outro abaixo do nome. Estruturas conferidas: amida primária acíclica e lactama de cinco membros. WebP preserva resolução original, marcador 1254 × 1254 com alfa.
+
+## Conjunto: Éster — Caipora
+
+A pasta `ester/` reúne a carta central da Caipora (2 pontos), o medalhão e as auxiliares de etanoato de metila e γ-butirolactona. O caju identifica a coleção nas ilustrações e nos entalhes. A carta da γ-butirolactona mostra o anel de cinco membros e usa a letra grega γ no nome e no arquivo.
+
+## Conjunto: Ácido carboxílico — Jaci
+
+A pasta `acido-carboxilico/` reúne a carta central de Jaci (2 pontos), o medalhão e as auxiliares de ácido etanoico e ácido ciclopropanocarboxílico. O ramo de umbu aparece na paisagem da Caatinga ao luar. As faixas usam luas crescentes e a carboxila aparece com a ligação dupla entre carbono e oxigênio.
