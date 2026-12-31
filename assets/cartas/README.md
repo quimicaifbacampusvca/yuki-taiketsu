@@ -29,3 +29,7 @@ WebP em resolução original: carta central 958×1642, marcador 1254×1254 com a
 ## Conjunto: Aldeído — Curupira
 
 `aldeido/`: carta central (4 pontos, carbonila terminal em representação estrutural), marcador Curupira, metanal, etanal, propanal e benzaldeído. O benzaldeído substitui o ciclopropanocarbaldeído por decisão de legibilidade da etiqueta vertical, conservando uma estrutura cíclica aromática. Relíquia: cajado de madeira com semente de âmbar luminosa. Paisagem de floresta tropical matinal com ipê amarelo, etiquetas com uma semente acima e outra abaixo do nome. Estruturas químicas conferidas. WebP preserva dimensões originais e transparência do marcador.
+
+## Conjunto: Amina — Saci-Pererê
+
+`amina/`: carta central (3 pontos, nitrogênio trivalente em símbolo minimalista), marcador Saci-Pererê, propan-1-amina, N-metiletanamina e piperidina. Relíquia: gorro carmesim com bordado dourado de três espirais. Bambuzal ao crepúsculo violeta, com redemoinhos e folhas; etiquetas com uma tripla espiral violeta acima e outra abaixo do nome. Estruturas conferidas: amina primária, secundária acíclica e secundária cíclica de seis membros. WebP conserva dimensões originais e canal alfa do marcador.
