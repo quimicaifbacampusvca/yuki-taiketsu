@@ -21,7 +21,7 @@ jobs:
         if: ${{ hashFiles('previa/index.html') == '' }}
         uses: actions/checkout@v4
         with:
-          ref: c9cb028ded6d9e0cd6b74ff27e9cf9c7aaffd8a0
+          ref: a3768b9e0e8c8a692e720850dc713f0421174277
           path: piloto
           sparse-checkout: previa
           persist-credentials: false
