@@ -220,15 +220,9 @@ dialog[data-private] .row{flex-wrap:wrap}
 .personal b,.personal small{display:block;margin-top:5px}
 button[data-c=private]{text-decoration:underline}
 .landscape{background:#04181f}
-.landscape:before{content:"";position:absolute;inset:-5%;background:url(mata.webp) center/cover;filter:blur(22px) brightness(.6);z-index:-3}
-.landscape img{object-fit:contain;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent),linear-gradient(transparent,#000 3%,#000 97%,transparent);mask-composite:intersect}
-@media(orientation:portrait){
- .landscape:before{background-image:url(mata-vertical.webp)}
- .landscape img{object-fit:cover}
-}
-@media(orientation:portrait) and (min-aspect-ratio:1/2){
- .landscape img{object-fit:contain}
-}
+/* Prioriza a copa das árvores e a lua. Em telas largas o corte fica no rio. */
+.landscape img{object-fit:cover;object-position:50% 6%}
+@media(orientation:portrait){.landscape img{object-position:50% 10%}}
 .decision,.resume{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 .resume{position:sticky;bottom:5px;z-index:4}
 @media(max-width:520px){.decision button,.resume button{padding:10px;font-size:13px}.resume{font-size:12px}}

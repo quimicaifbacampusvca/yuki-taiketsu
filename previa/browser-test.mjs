@@ -35,6 +35,15 @@ try{
   await p.waitForSelector(sel('prepare'))
   assert.equal(await p.locator('button:visible').count(),1)
   await proof('inicio')
+  if(width===1360){
+   await p.setViewportSize({width:1920,height:980})
+   await proof('panorama')
+   assert(await p.locator('.landscape img').evaluate(el=>{
+    const r=el.getBoundingClientRect()
+    return getComputedStyle(el).objectFit==='cover'&&r.width===innerWidth&&r.height===innerHeight&&document.documentElement.scrollHeight===innerHeight
+   }))
+   await p.setViewportSize({width,height})
+  }
   await click('prepare')
   await proof('preparacao')
   await click('home')
@@ -91,6 +100,7 @@ try{
     await click('table')
     assert.equal(await p.locator('.review').count(),0)
     assert.deepEqual(await snapshot(),beforePreview)
+    if(n===4)await proof('consulta')
     await click('atlas',0)
     await click('close')
     await click('resume')
