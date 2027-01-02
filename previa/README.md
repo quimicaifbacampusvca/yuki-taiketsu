@@ -24,4 +24,4 @@ Após o oitavo turno e a revelação das duas Ocultas, vence quem controlar pelo
 
 A abertura animada pode ser pulada pelo botão ou Esc. A preferência de movimento reduzido do dispositivo também desativa as animações.
 
-Em Oferta e Pares os dois participantes veem a revelação. O destinatário pode experimentar opções e conferir a previsão por classe antes de confirmar. A escolha do computador também aguarda leitura. A projeção considera apenas os compostos públicos e não altera o placar.
+Em Oferta e Pares os dois participantes veem a revelação. O destinatário pode experimentar opções e conferir os destinatários antes de confirmar. A escolha do computador também aguarda leitura. Os efeitos sobre os medalhões só aparecem após a confirmação.
