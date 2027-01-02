@@ -1,5 +1,5 @@
 import {fillNames,icon,viewerSeats,portraitSeat,escapeHtml} from './valentia.js'
-import {families,actions,round,publicView,actor,play,bot,score,leader,counts,familyOf} from './engine.mjs'
+import {families,actions,round,nextRound,outcome,publicView,actor,play,bot,score,leader,counts,familyOf} from './engine.mjs'
 
 const root=document.querySelector('#mesa'), dialog=document.querySelector('#detail')
 const base='../assets/'
@@ -36,13 +36,13 @@ function home(){
  <div class="fan">${[3,2,0,6,8].map((i,k)=>`<div style="--i:${k-2}">${art('verso-'+families[i].id,families[i].guardian)}</div>`).join('')}</div>
  <div class="seals">${families.map((f,i)=>btn('atlas',art('marcador-'+f.id,f.guardian),i)).join('')}</div>
  <p>Explore os nove guardiões pelos medalhões.</p></section>
- <section class="vp-panel vp-form"><span class="kicker">Mesa local · 8 turnos</span><h2>Preparar rodada</h2>
+ <section class="vp-panel vp-form"><span class="kicker">Mesa local · Até 3 rodadas</span><h2>Preparar partida</h2>
  <div class="modes">${btn('mode','Contra o computador',1)}${btn('mode',icon('users')+' Duas pessoas',0)}</div>
  <input id="mt-count" type="hidden" value="2"><div id="mt-names" class="vp-names"></div>
- <p>Conquiste classes reunindo mais compostos que o rival. Até as suas cartas ficam ocultas. Escolha uma ação para começar.</p>
+ <p>Termine uma rodada com 5 das 9 classes para vencer. Até as suas cartas ficam ocultas. Compre uma carta e escolha uma ação.</p>
  <div class="samples">${[1,2,3,4].map(n=>btn('rules',marker(0,n,false)+actions[n])).join('')}</div>
  <small>Das 29 cartas, uma fica reservada de face para baixo. Cada jogador recebe seis e o monte começa com 16.</small>
- ${btn('start',icon('play')+' Iniciar rodada','','vp-primary primary')}</section></div></section>`
+ ${btn('start',icon('play')+' Iniciar partida','','vp-primary primary')}</section></div></section>`
  fillNames(root,[names[0],names[1]==='Computador'?'Jogador B':names[1]])
  setMode(solo)
 }
@@ -89,6 +89,7 @@ function finishIntro(){
  animations.forEach(a=>a?.cancel())
  layer.remove()
  root.inert=false
+ if(solo&&actor(state)===1)render()
 }
 function opening(){
  if(reduced.matches)return
@@ -153,9 +154,9 @@ function motion(old,cmd,i){
  })
 }
 
-function start(){
+function start(fresh=round()){
  clearTimeout(timer)
- state=round();viewer=0;veil=false
+ state=fresh;viewer=solo?0:state.active;veil=false
  render()
  opening()
 }
@@ -167,8 +168,8 @@ function show(html){
 function guide(){
  show(`<h2>Como jogar</h2><p>Embaralhe as 29 cartas. A mesa separa uma carta fechada antes de distribuir seis para cada lado. Essa reserva não pode ser comprada, revelada nem pontuada. Sua mão está embaixo, a do rival em cima. As duas permanecem fechadas. Toque em uma classe no centro para ampliar seus compostos. No celular, deslize a fileira para ver as demais classes. Escolha uma ação e selecione as cartas. Até confirmar, você pode mudar de ideia.</p>${[1,2,3,4].map(n=>`<div class="explain">${marker(0,n,false)}<div><b>${n} · ${actions[n]}</b><br>${rules[n]}</div></div>`).join('')}
  <p>Cada ação vale uma vez por jogador. O verso cinza indica que já foi usada. Os compostos revelados vão para as classes correspondentes.</p>
- <p>Os medalhões começam no centro de cada carta. Se um jogador lidera, o medalhão vai para o lado dele. No empate, volta ao centro. Após os oito turnos, só as cartas da ação Oculta são reveladas. A maioria conquista os pontos impressos na classe. Empates ficam neutros.</p>
- <p>A rodada tem oito compras, uma por turno. Sobram oito cartas no monte, além da reserva da mesa. Compare pontos e classes no fim. A condição de vitória da partida completa continua em revisão.</p>`)
+ <p>Os medalhões começam no centro de cada carta. Se um jogador lidera, o medalhão vai para o lado dele. Em empate, vale o dono da rodada anterior. Uma classe sem dono fica no centro. Após os oito turnos, só as cartas da ação Oculta são reveladas. A maioria conquista os pontos impressos na classe. Os medalhões passam para a rodada seguinte com seus valores, sem somar o mesmo medalhão duas vezes.</p>
+ <p>A rodada tem oito compras, uma por turno. Sobram oito cartas no monte, além da reserva da mesa. O primeiro a controlar 5 das 9 classes no fim de uma rodada vence. Quem começa alterna a cada rodada. Sem maioria após a terceira, vence a maior soma de pontos dos medalhões atuais. Se os pontos empatarem, vence quem tiver mais classes. Se ambas as contagens forem iguais, a partida termina empatada.</p>`)
 }
 function atlas(i){
  const f=families[i]
@@ -225,10 +226,14 @@ function history(v){
  return v.log.filter(e=>e.n<3||e.taken.length).map(e=>`<p>${badge(e.j)} ${actions[e.n]} · ${e.n===1?'Uma carta reservada':e.n===2?'Duas cartas retiradas':who(e.j)+' recebeu '+e.kept.map(label).join(', ')+' · '+who(1-e.j)+' recebeu '+e.taken.map(label).join(', ')}</p>`).reverse().join('')||'<p>Ainda não há ações concluídas.</p>'
 }
 function result(v){
- return `<section class="mt-dock"><h2>Resultado da rodada</h2><div class="results">${[0,1].map(j=>{
+ const decision=outcome(v)
+ const headline=!decision?'Rodada '+v.number+' concluída':decision.winner===-1?'Partida empatada':who(decision.winner)+' venceu!'
+ const detail=decision?decision.reason:'Os medalhões permanecem com seus donos. '+who(v.number%2)+' começa a próxima rodada.'
+ const proceed=decision?btn('again','Nova partida','','primary'):btn('next','Iniciar rodada '+(v.number+1),'','primary')
+ return `<section class="mt-dock"><h2>${headline}</h2><p>${detail}</p><div class="results">${[0,1].map(j=>{
   const scoreJ=score(v,j),card=v.table[j].at(-1)
   return `<div>${art(card,label(card))}<div>${badge(j)} ${who(j)}<h3>${scoreJ.points} pontos · ${scoreJ.classes} classes</h3>Oculta revelada · ${label(card)}</div></div>`
- }).join('')}</div><div class="row">${btn('again','Jogar de novo','','primary')}${btn('home','Início')}</div></section>`
+ }).join('')}</div><div class="row">${proceed}${btn('home','Início')}</div></section>`
 }
 function render(){
  const v=publicView(state),j=actor(v),end=v.phase==='end'
@@ -247,11 +252,12 @@ function render(){
  const canDraw=v.phase==='draw'&&!veil&&!cpu
  const pile=art('back','')+'<span>Monte · '+v.deck+'</span>'
  const stock=canDraw?btn('draw',pile,'','stock','aria-label="Comprar do monte"'):'<div class="stock">'+pile+'</div>'
- root.innerHTML=`<div class="mt-toolbar"><strong>Turno ${Math.min(8,v.turn+1)} de 8</strong><div class="piles">${stock}<span class="reserved" title="Fora da rodada, sem revelar nem pontuar">${art('back','Reserva da mesa, carta fechada')}1 reservada</span></div>${btn('log','Histórico')}</div>${board(v,bottom)}${dock}`
+ root.innerHTML=`<div class="mt-toolbar"><strong>Rodada ${v.number}/3<br>Turno ${Math.min(8,v.turn+1)}/8</strong><div class="piles">${stock}<span class="reserved" title="Fora da rodada, sem revelar nem pontuar">${art('back','Reserva da mesa, carta fechada')}1 reservada</span></div>${btn('log','Histórico')}</div>${board(v,bottom)}${dock}`
  root.querySelector('.lane').scrollLeft=prev
- if(cpu){
+ if(cpu&&!intro){
   clearTimeout(timer)
   timer=setTimeout(()=>{
+   if(intro)return
    if(dialog.open){render();return}
    const old=snapshot(),drawing=state.phase==='draw'
    const before=state.turn
@@ -278,14 +284,15 @@ document.addEventListener('click',e=>{
  else if(cmd==='close')dialog.close()
  else if(cmd==='rules')guide()
  else if(cmd==='home'){
-  if(!state||state.phase==='end')home()
-  else show('<h2>Sair da rodada?</h2><p>O progresso desta rodada será perdido.</p>'+btn('close','Continuar')+' '+btn('exit','Sair'))
+  if(!state||outcome(state))home()
+  else show('<h2>Sair da partida?</h2><p>O progresso desta partida será perdido.</p>'+btn('close','Continuar')+' '+btn('exit','Sair'))
  }else if(cmd==='exit'){dialog.close();home()}
  else if(cmd==='mode')setMode(!!i)
  else if(cmd==='start'){
   names=Array.from(root.querySelectorAll('#mt-names input'),(input,j)=>input.value.trim()||'Jogador '+'AB'[j])
   start()
  }else if(cmd==='again')start()
+ else if(cmd==='next'){const next=nextRound(state);if(next)start(next)}
  else if(cmd==='atlas')atlas(i)
  else if(cmd==='zoom'){
   const key=el.dataset.i

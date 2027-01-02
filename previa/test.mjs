@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
-import {round,actor,play,bot,publicView,score,families,shuffle,leader} from './engine.mjs'
+import {nextRound,outcome,round,actor,play,bot,publicView,score,families,shuffle,leader} from './engine.mjs'
 import {viewerSeats,portraitSeat} from './valentia.js'
 for(const seat of viewerSeats(2))assert.equal(portraitSeat(seat.slot,seat.slot).position,'bottom')
 for(const f of families){
@@ -54,3 +54,59 @@ for(let trial=0;trial<500;trial++){
  assert.equal(score(s,0).points+score(s,1).points,29-families.filter(f=>leader(s,f)===-1).reduce((sum,f)=>sum+f.cards.length,0))
 }
 console.log('500 rodadas completas · sigilo, ações, alocação e contagem verificados')
+function fixture(a,b,number=3){
+ const s=round(rng)
+ s.number=number
+ s.phase='end'
+ s.table=[a,b].map(indices=>indices.map(i=>families[i].cards[0]))
+ return s
+}
+const majority=fixture([2,4,6,7,8],[0,1,3,5],1)
+assert(score(majority,0).points<score(majority,1).points)
+assert.equal(outcome(majority).winner,0)
+assert.equal(nextRound(majority),null)
+const early=fixture([1],[6,7],1)
+assert.equal(outcome(early),null)
+const second=nextRound(early,rng)
+assert.deepEqual(score(second,0),{classes:1,points:5})
+second.table[1].push('eteno')
+assert.equal(leader(second,families[1]),1)
+second.table[0].push('propeno')
+assert.equal(leader(second,families[1]),0)
+assert.equal(nextRound(second),null)
+second.phase='end'
+assert.equal(outcome(second),null)
+const third=nextRound(second,rng)
+assert.equal(score(third,0).points,5)
+assert.equal(outcome(fixture([1],[6,7])).winner,0)
+assert.equal(outcome(fixture([0],[6,7])).winner,1)
+assert.equal(outcome(fixture([0],[3])).winner,-1)
+let ends=[0,0,0]
+for(let trial=0;trial<500;trial++){
+ let s=round(rng)
+ for(let n=1;n<=3;n++){
+  assert.equal(s.number,n)
+  assert.equal(s.active,(n-1)%2)
+  assert.deepEqual(s.used,[[],[]])
+  assert.equal(s.deck.length,16)
+  assert.equal(s.table.flat().length,0)
+  while(s.phase!=='end'){
+   assert.equal(outcome(s),null)
+   assert(play(s,...bot(publicView(s),rng)))
+  }
+  assert.equal(s.turn,8)
+  const next=nextRound(s,rng)
+  if(outcome(s)){
+   assert.equal(next,null)
+   if(n<3)assert(score(s,outcome(s).winner).classes>=5)
+   ends[n-1]++
+   break
+  }
+  assert(n<3)
+  for(const f of families)assert.equal(leader(s,f),leader(next,f))
+  for(const j of [0,1])assert.deepEqual(score(s,j),score(next,j))
+  s=next
+ }
+}
+assert(ends.every(Boolean))
+console.log('500 partidas completas · finais por rodada',ends)

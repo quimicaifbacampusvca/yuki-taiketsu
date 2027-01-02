@@ -23,18 +23,36 @@ export function round(random=Math.random){
  const deck=shuffle(families.flatMap(f=>f.cards),random)
  const reserved=deck.pop()
  const hands=[deck.splice(0,6),deck.splice(0,6)]
- return {deck,reserved,hands,used:[[],[]],table:[[],[]],secret:[[],[]],discard:[],
+ return {number:1,owners:{},deck,reserved,hands,used:[[],[]],table:[[],[]],secret:[[],[]],discard:[],
   turn:0,active:0,phase:'draw',groups:[],action:0,selected:[],log:[]}
 }
 export const actor=s=>s.phase==='offer'?1-s.active:s.active
 export const counts=(s,f)=>s.table.map(row=>row.filter(c=>f.cards.includes(c)).length)
 export function leader(s,f){
  const [a,b]=counts(s,f)
- return a===b?-1:a>b?0:1
+ return a===b?(s.owners[f.id]??-1):a>b?0:1
 }
 export function score(s,j){
  const won=families.filter(f=>leader(s,f)===j)
  return {classes:won.length,points:won.reduce((sum,f)=>sum+f.cards.length,0)}
+}
+// Só o fechamento da rodada consolida o controle das classes.
+export function outcome(s){
+ if(s.phase!=='end')return null
+ const a=score(s,0),b=score(s,1)
+ if(Math.max(a.classes,b.classes)>=5)return {winner:a.classes>b.classes?0:1,reason:'Maioria de classes'}
+ if(s.number<3)return null
+ if(a.points!==b.points)return {winner:a.points>b.points?0:1,reason:'Desempate por pontos'}
+ if(a.classes!==b.classes)return {winner:a.classes>b.classes?0:1,reason:'Desempate por classes'}
+ return {winner:-1,reason:'Empate em pontos e classes'}
+}
+export function nextRound(s,random=Math.random){
+ if(s.phase!=='end'||outcome(s))return null
+ const fresh=round(random)
+ fresh.number=s.number+1
+ fresh.active=(fresh.number-1)%2
+ fresh.owners=Object.fromEntries(families.map(f=>[f.id,leader(s,f)]))
+ return fresh
 }
 function advance(s){
  s.active=1-s.active
