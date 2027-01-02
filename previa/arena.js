@@ -1,4 +1,4 @@
-import {fillNames,icon,viewerSeats,portraitSeat,waitAnimation,escapeHtml} from './valentia.js'
+import {fillNames,icon,viewerSeats,portraitSeat,escapeHtml} from './valentia.js'
 import {families,actions,round,publicView,actor,play,bot,score,leader,counts,familyOf} from './engine.mjs'
 
 const root=document.querySelector('#mesa'), dialog=document.querySelector('#detail')
@@ -27,6 +27,7 @@ const who=j=>escapeHtml(names[j])
 const badge=j=>`<span class="badge p${j}">${'AB'[j]}</span>`
 const marker=(j,n,used)=>picture(markers['AB'[j]][n][used?'verso':'frente'],actions[n])
 function home(){
+ finishIntro()
  clearTimeout(timer);state=null;veil=false
  root.innerHTML=`<section class="vp-shell vp-local"><div class="vp-grid">
  <section class="vp-panel scene">
@@ -53,10 +54,110 @@ function setMode(mode){
  else if(rival.disabled)rival.value=rival.dataset.old||'Jogador B'
  rival.disabled=solo
 }
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const one=s=>root.querySelector(s), all=s=>[...root.querySelectorAll(s)]
+const rect=e=>e?.getBoundingClientRect()
+const center=r=>[r.left+r.width/2,r.top+r.height/2]
+let intro=null
+function animate(el,frames,duration,delay=0){
+ if(!el||reduced.matches)return
+ return el.animate(frames,{duration,delay,fill:el.classList.contains('shuffle')?'both':'backwards',easing:'cubic-bezier(.22,.7,.27,1)'})
+}
+function arrive(el,from,delay=0,duration=410,angle=-9){
+ if(!el||!from)return
+ const r=rect(el),[x,y]=center(from),[u,v]=center(r)
+ if(!r.width||u<0||u>innerWidth)return
+ if(el.closest('.allocation')){
+  const copy=el.cloneNode()
+  copy.setAttribute('aria-hidden','true')
+  copy.style.cssText='position:fixed;pointer-events:none;z-index:50;border-radius:4px;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px'
+  document.body.append(copy)
+  animate(el,[{opacity:0},{opacity:0}],duration,delay)
+  arrive(copy,from,delay,duration,angle)?.finished.finally(()=>copy.remove())
+  return
+ }
+ return animate(el,[
+  {translate:(x-u)+'px '+(y-v)+'px',scale:String(from.width/r.width),rotate:angle+'deg',opacity:0},
+  {opacity:1,offset:.12},
+  {translate:'0px 0px',scale:'1',rotate:'0deg',opacity:1}
+ ],duration,delay)
+}
+function finishIntro(){
+ if(!intro)return
+ const {layer,animations}=intro
+ intro=null
+ animations.forEach(a=>a?.cancel())
+ layer.remove()
+ root.inert=false
+}
+function opening(){
+ if(reduced.matches)return
+ const layer=document.createElement('div')
+ layer.className='opening'
+ layer.innerHTML='<div class="shuffle" aria-hidden="true">'+art('back','').repeat(10)+'</div>'+btn('skip','Pular abertura')
+ document.body.append(layer)
+ root.inert=true
+ const animations=[]
+ intro={layer,animations}
+ const stack=layer.firstElementChild,origin=rect(stack)
+ all('.zone').forEach((zone,i)=>{
+  animations.push(animate(zone,[{opacity:0,translate:'0 -55px',rotate:'-9deg',scale:'.65'},{opacity:1,translate:'0 0',rotate:'0deg',scale:'1'}],410,i*48))
+  animations.push(animate(zone.querySelector('.seal'),[{opacity:0,scale:'1.9',rotate:'-35deg'},{opacity:1,scale:'.92',offset:.8},{scale:'1',rotate:'0deg'}],310,690+35*i))
+ })
+ const dest=rect(one('.stock img')),[x,y]=center(dest),[u,v]=center(origin)
+ animations.push(animate(stack,[{opacity:0,scale:'.4'},{opacity:1,scale:'1',offset:.13},{opacity:1,scale:'1',translate:'0 0',offset:.8},{opacity:0,translate:(x-u)+'px '+(y-v)+'px',scale:String(dest.width/origin.width)}],1830,1120))
+ ;[...stack.children].forEach((e,i)=>{
+  const s=i%2?1:-1
+  animations.push(animate(e,[{translate:'0 0'},{translate:s*103+'% -8%',rotate:s*14+'deg'},{translate:'0 0',rotate:'0deg'},{translate:-s*85+'% 5%',rotate:-s*11+'deg'},{translate:'0 0',rotate:'0deg'}],870,1290+i*19))
+ })
+ animations.push(animate(one('.stock'),[{opacity:0},{opacity:1}],180,2730))
+ animations.push(arrive(one('.reserved img'),origin,2250,430))
+ animations.push(animate(one('.piles span:not(.reserved)'),[{opacity:0},{opacity:1}],150,2920))
+ for(const side of ['near','far'])all('.'+side+' .slot').forEach((el,i)=>{
+  animations.push(arrive(el,origin,2430+132*i+(side==='near'?66:0),360,side==='near'?13:-13))
+ })
+ animations.push(animate(one('.mt-dock'),[{opacity:0},{opacity:1}],180,3470))
+ Promise.allSettled(animations.map(a=>a?.finished)).then(()=>{if(intro?.layer===layer)finishIntro()})
+}
+window.addEventListener('resize',finishIntro)
+reduced.addEventListener('change',finishIntro)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')finishIntro()})
+function snapshot(){
+ if(reduced.matches)return
+ return {
+  action:state.action,stock:rect(one('.stock img')),
+  cards:new Map(all('.allocation img,.choices img').map(el=>[el.src,rect(el)])),
+  seals:all('.seal').map(el=>[el.className,rect(el)]),
+  hands:all('.seat').map(el=>el.querySelectorAll('.slot').length)
+ }
+}
+function motion(old,cmd,i){
+ if(!old||reduced.matches)return
+ all('.seat').forEach((seat,j)=>{
+  const slots=seat.querySelectorAll('.slot')
+  if(slots.length>old.hands[j])arrive(slots[slots.length-1],old.stock,0,440)
+ })
+ if(cmd==='pick')animate(all('.near .slot')[i],[{scale:'.94'},{scale:'1.05'},{scale:'1'}],200)
+ if(cmd==='confirm')animate(all('.near .action img')[old.action-1],[{transform:'rotateY(85deg)'},{transform:'rotateY(0deg)'}],300)
+ all('.choices img').forEach((el,k)=>animate(el,[{transform:'perspective(480px) rotateY(88deg) translateY(-50px)',opacity:0},{transform:'perspective(480px) rotateY(0)',opacity:1}],390,k*75))
+ all('.allocation img').forEach(el=>{
+  const source=old.cards.get(el.src)
+  if(!source||source.height>42)arrive(el,source||rect(one('.seat.'+(el.closest('.allocation').classList.contains('p0')?'p0':'p1')+' .action img')),0,420)
+ })
+ all('.seal').forEach((el,k)=>{
+  const [cl,from]=old.seals[k]
+  if(el.className!==cl){
+   const dy=center(from)[1]-center(rect(el))[1]
+   animate(el,[{translate:'0 '+dy+'px'},{scale:'1.18',offset:.55},{translate:'0 0',scale:'1'}],410,280)
+  }
+ })
+}
+
 function start(){
  clearTimeout(timer)
  state=round();viewer=0;veil=false
  render()
+ opening()
 }
 function show(html){
  dialog.innerHTML=btn('close','×','','close','aria-label="Fechar"')+html
@@ -152,28 +253,29 @@ function render(){
   clearTimeout(timer)
   timer=setTimeout(()=>{
    if(dialog.open){render();return}
+   const old=snapshot(),drawing=state.phase==='draw'
    const before=state.turn
    do {if(!play(state,...bot(publicView(state))))throw Error('Ação inválida')}
-   while(state.turn===before&&actor(state)===1&&state.phase!=='end')
+   while(!drawing&&state.turn===before&&actor(state)===1&&state.phase!=='end')
    render()
-  },900)
+   motion(old)
+  },700)
  }
 }
 function move(cmd,i){
- const before=actor(state)
+ const old=snapshot(),before=actor(state)
  if(veil||solo&&before===1||!play(state,cmd,i))return
  if(!solo&&state.phase!=='end'&&before!==actor(state))veil=true
  render()
- if(cmd==='draw'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const el=root.querySelector('.near .slot:last-child')
-  if(el?.animate)waitAnimation(el,[{opacity:0,transform:'translateY(-24px)'},{opacity:1,transform:'none'}],300)
- }
+ motion(old,cmd,i)
 }
 document.addEventListener('click',e=>{
  const el=e.target.closest('button[data-c]')
  if(!el||el.disabled)return
+ if(intro&&el.dataset.c!=='skip')finishIntro()
  const cmd=el.dataset.c,i=Number(el.dataset.i)
- if(cmd==='close')dialog.close()
+ if(cmd==='skip')finishIntro()
+ else if(cmd==='close')dialog.close()
  else if(cmd==='rules')guide()
  else if(cmd==='home'){
   if(!state||state.phase==='end')home()
@@ -189,7 +291,7 @@ document.addEventListener('click',e=>{
   const key=el.dataset.i
   show(art(key,label(key),'big')+btn('atlas','Voltar à classe',families.indexOf(familyOf(key))))
  }else if(cmd==='log')show('<h2>Histórico</h2>'+history(publicView(state)))
- else if(cmd==='ready'){viewer=actor(state);veil=false;render()}
+ else if(cmd==='ready'){viewer=actor(state);veil=false;render();motion(snapshot())}
  else move(cmd,i)
 })
 home()
