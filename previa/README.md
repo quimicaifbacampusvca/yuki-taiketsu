@@ -13,3 +13,7 @@ Uma rodada independente para duas pessoas no mesmo dispositivo ou contra o compu
 Selecione a ação antes das cartas. Até a confirmação, os dois lados veem só versos. Oculta reserva uma carta até o fim. Corte retira duas sem revelar. Oferta revela três para o rival escolher uma. Pares revela duas duplas predefinidas para o rival escolher uma. A distribuição por classe é automática.
 
 A projeção pública omite mãos, reservas, descartes e cartas excluídas. O computador só acessa a projeção. Este modo local mantém os dados em memória no dispositivo e não oferece sigilo contra inspeção por ferramentas de desenvolvimento. Não há servidor de partidas, login ou persistência nesta etapa.
+
+## Disposição da mesa
+
+As duas mãos aparecem fechadas, com os quatro marcadores de ação de cada jogador na mesma área. Quem está com o dispositivo ocupa a base. Toque no monte para comprar, escolha o marcador de ação e depois os versos. A reserva da mesa fica separada. No centro, os nove medalhões partem do meio de cada guardião e acompanham a maioria. Toque em uma classe para ampliar os compostos já revelados.

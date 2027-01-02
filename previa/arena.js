@@ -64,9 +64,9 @@ function show(html){
  dialog.scrollTop=0
 }
 function guide(){
- show(`<h2>Como jogar</h2><p>Embaralhe as 29 cartas. A mesa separa uma carta fechada antes de distribuir seis para cada lado. Essa reserva não pode ser comprada, revelada nem pontuada. Ninguém pode espiar a mão. Escolha uma ação e selecione as cartas. Até confirmar, você pode mudar de ideia.</p>${[1,2,3,4].map(n=>`<div class="explain">${marker(0,n,false)}<div><b>${n} · ${actions[n]}</b><br>${rules[n]}</div></div>`).join('')}
+ show(`<h2>Como jogar</h2><p>Embaralhe as 29 cartas. A mesa separa uma carta fechada antes de distribuir seis para cada lado. Essa reserva não pode ser comprada, revelada nem pontuada. Sua mão está embaixo, a do rival em cima. As duas permanecem fechadas. Toque em uma classe no centro para ampliar seus compostos. No celular, deslize a fileira para ver as demais classes. Escolha uma ação e selecione as cartas. Até confirmar, você pode mudar de ideia.</p>${[1,2,3,4].map(n=>`<div class="explain">${marker(0,n,false)}<div><b>${n} · ${actions[n]}</b><br>${rules[n]}</div></div>`).join('')}
  <p>Cada ação vale uma vez por jogador. O verso cinza indica que já foi usada. Os compostos revelados vão para as classes correspondentes.</p>
- <p>O medalhão indica a liderança provisória. Após os oito turnos, só as cartas da ação Oculta são reveladas. A maioria conquista os pontos impressos na classe. Empates ficam neutros.</p>
+ <p>Os medalhões começam no centro de cada carta. Se um jogador lidera, o medalhão vai para o lado dele. No empate, volta ao centro. Após os oito turnos, só as cartas da ação Oculta são reveladas. A maioria conquista os pontos impressos na classe. Empates ficam neutros.</p>
  <p>A rodada tem oito compras, uma por turno. Sobram oito cartas no monte, além da reserva da mesa. Compare pontos e classes no fim. A condição de vitória da partida completa continua em revisão.</p>`)
 }
 function atlas(i){
@@ -76,31 +76,45 @@ function atlas(i){
  ${rows.map((row,j)=>`<h3>${state?badge(j)+who(j):'Compostos'}</h3><div class="mini">${row.filter(k=>f.cards.includes(k)).map(k=>btn('zoom',art(k,label(k))+label(k),k)).join('')||'Nenhum revelado'}</div>`).join('')}</div></div>
  <div class="row">${btn('atlas','‹ Anterior',(i+8)%9)}${btn('atlas','Próxima ›',(i+1)%9)}</div>`)
 }
-function seat(v,j){
- const tally=score(v,j)
- return `<div class="seat p${j}">${badge(j)}<strong>${who(j)}</strong><span>${tally.points} pts · ${tally.classes} classes</span><small>${v.hands[j]} na mão</small>
- <div class="tracker">${[1,2,3,4].map(n=>marker(j,n,v.used[j].includes(n))).join('')}</div></div>`
-}
-function board(v,side){
- return `<section class="mt-table"><div class="mt-surface"></div>${seat(v,1-side)}
- <div class="lane">${families.map((f,i)=>{
- const count=counts(v,f),win=leader(v,f)
- return btn('atlas',`<span class="num p${1-side}">${count[1-side]}</span><div class="face">${art('central-'+f.id,f.guardian)}${win<0?'':art('marcador-'+f.id,'Liderança '+('AB'[win]),'seal '+(win===side?'below':'above'))}</div><span class="num p${side}">${count[side]}</span><b>${f.name}</b>`,i,'zone',`style="--tone:${f.color}"`)
- }).join('')}</div>${seat(v,side)}</section>`
-}
-function controls(v){
- const j=v.active,n=v.action
- const actionBar=[1,2,3,4].map(i=>{
-  const used=v.used[j].includes(i)
-  return btn('action',marker(j,i,used)+actions[i],i,'action',`aria-pressed="${n===i}" ${used?'disabled':''}`)
+function seat(v,j,side){
+ const tally=score(v,j),bottom=j===side
+ const turn=!veil&&v.phase!=='end'&&actor(v)===j
+ const playable=bottom&&turn&&v.phase==='select'&&(!solo||j===0)
+ const n=playable?v.action:0
+ const markersRow=[1,2,3,4].map(i=>{
+  const used=v.used[j].includes(i), img=marker(j,i,used)
+  const text=actions[i]+(used?' · usada':'')
+  const body=img+'<span>'+actions[i]+'</span>'
+  return playable?btn('action',body,i,'action',`aria-label="${text}" aria-pressed="${n===i}" ${used?'disabled':''}`):`<div class="action" title="${text}">${body}</div>`
  }).join('')
  const hand=Array.from({length:v.hands[j]},(_,i)=>{
-  const order=v.selected.indexOf(i)
-  return btn('pick',art('back','Carta oculta '+(i+1))+(order<0?'':`<b>${n===4?order<2?'I':'II':order+1}</b>`),i,'slot',`aria-pressed="${order>=0}" ${!n||order<0&&v.selected.length===n?'disabled':''}`)
+  const order=playable?v.selected.indexOf(i):-1
+  const back=art('back','Carta oculta '+(i+1))
+  if(!playable)return '<div class="slot">'+back+'</div>'
+  const mark=order<0?'':`<b>${n===4?order<2?'I':'II':order+1}</b>`
+  return btn('pick',back+mark,i,'slot',`aria-pressed="${order>=0}" ${!n||order<0&&v.selected.length===n?'disabled':''}`)
  }).join('')
- return `<section class="mt-dock"><div class="mt-dock-head"><b>${n?actions[n]:'Escolha a ação'}</b><span role="status">${rules[n]}</span></div>
- <div class="tools"><div class="actions">${actionBar}</div><div class="hand">${hand}</div><div class="commands">
- ${n?btn('confirm',`Confirmar ${v.selected.length}/${n}`,'','primary',v.selected.length!==n?'disabled':'')+btn('action','Cancelar',0):'<small>Use cada ação uma vez.</small>'}</div></div></section>`
+ return `<section class="seat p${j} ${bottom?'near':'far'}" data-turn="${turn}" aria-label="Lugar de ${who(j)}">
+ <div class="identity">${badge(j)}<strong>${who(j)}</strong><span>${tally.points} pts · ${tally.classes} classes</span><small>${v.hands[j]} na mão${turn?' · '+(bottom?'Sua vez':'Jogando'):''}</small></div>
+ <div class="hand" aria-label="Mão fechada de ${who(j)}">${hand||'<small>Sem cartas</small>'}</div>
+ <div class="actions" aria-label="Ações de ${who(j)}">${markersRow}</div></section>`
+}
+function allocation(v,f,j){
+ const cards=v.table[j].filter(c=>f.cards.includes(c))
+ return `<span class="allocation p${j}"><span class="num">${cards.length}</span>${cards.map(c=>art(c,label(c))).join('')}</span>`
+}
+function board(v,side){
+ return `<section class="mt-table"><div class="mt-surface"></div>${seat(v,1-side,side)}
+ <div class="lane" aria-label="Classes e compostos revelados">${families.map((f,i)=>{
+ const win=leader(v,f)
+ return btn('atlas',`${allocation(v,f,1-side)}<div class="face">${art('central-'+f.id,f.guardian)}${art('marcador-'+f.id,win<0?'Sem liderança':'Liderança '+('AB'[win]),'seal '+(win<0?'neutral':win===side?'below':'above'))}</div><b>${f.name}</b>${allocation(v,f,side)}`,i,'zone',`style="--tone:${f.color}"`)
+ }).join('')}</div>${seat(v,side,side)}</section>`
+}
+function controls(v){
+ const n=v.action
+ const tip=n?rules[n]:'Toque em um dos seus quatro marcadores para liberar a seleção de cartas.'
+ return `<section class="mt-dock controls"><div class="mt-dock-head"><b>${n?actions[n]:'Escolha a ação'}</b><span role="status">${tip}</span></div>
+ ${n?'<div class="commands">'+btn('action','Cancelar',0)+btn('confirm',`Confirmar ${v.selected.length}/${n}`,'','primary',v.selected.length!==n?'disabled':'')+'</div>':''}</section>`
 }
 function offer(v){
  return `<section class="mt-dock"><h2>${v.action===3?'Escolha uma carta':'Escolha um par'} para você</h2><small>O restante vai para ${who(v.active)}.</small>
@@ -126,10 +140,13 @@ function render(){
  if(end)dock=result(v)
  else if(veil)dock=`<section class="mt-dock"><h2>Passe o dispositivo para ${who(j)}</h2>${btn('ready',v.phase==='offer'?'Ver oferta':'Assumir turno','','primary')}</section>`
  else if(cpu)dock='<section class="mt-dock"><h2 role="status">Computador escolhendo…</h2></section>'
- else if(v.phase==='draw')dock=`<section class="mt-dock draw">${art('back','Monte')}<div><h2>Vez de ${who(j)}</h2><p>Compre uma carta sem olhar.</p></div>${btn('draw','Comprar carta','','primary')}</section>`
+ else if(v.phase==='draw')dock=`<section class="mt-dock draw"><b>Vez de ${who(j)}</b><span>Compre uma carta sem olhar.</span>${btn('draw','Comprar carta','','primary')}</section>`
  else if(v.phase==='offer')dock=offer(v)
  else dock=controls(v)
- root.innerHTML=`<div class="mt-toolbar"><strong>Turno ${Math.min(8,v.turn+1)} de 8</strong><div class="piles"><span>Monte · ${v.deck}</span><span class="reserved" title="Fora da rodada, sem revelar nem pontuar">${art('back','Reserva da mesa, carta fechada')}1 reservada</span></div>${btn('log','Histórico')}</div>${board(v,bottom)}${dock}`
+ const canDraw=v.phase==='draw'&&!veil&&!cpu
+ const pile=art('back','')+'<span>Monte · '+v.deck+'</span>'
+ const stock=canDraw?btn('draw',pile,'','stock','aria-label="Comprar do monte"'):'<div class="stock">'+pile+'</div>'
+ root.innerHTML=`<div class="mt-toolbar"><strong>Turno ${Math.min(8,v.turn+1)} de 8</strong><div class="piles">${stock}<span class="reserved" title="Fora da rodada, sem revelar nem pontuar">${art('back','Reserva da mesa, carta fechada')}1 reservada</span></div>${btn('log','Histórico')}</div>${board(v,bottom)}${dock}`
  root.querySelector('.lane').scrollLeft=prev
  if(cpu){
   clearTimeout(timer)
@@ -148,7 +165,7 @@ function move(cmd,i){
  if(!solo&&state.phase!=='end'&&before!==actor(state))veil=true
  render()
  if(cmd==='draw'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const el=root.querySelector('.slot:last-child')
+  const el=root.querySelector('.near .slot:last-child')
   if(el?.animate)waitAnimation(el,[{opacity:0,transform:'translateY(-24px)'},{opacity:1,transform:'none'}],300)
  }
 }
