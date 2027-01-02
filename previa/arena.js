@@ -162,7 +162,7 @@ function motion(old,cmd,i){
 function start(fresh=round()){
  delete document.body.dataset.scene
  clearTimeout(timer)
- choice=-1;state=fresh;viewer=solo?0:state.active;veil=false
+ viewTable=false;choice=-1;state=fresh;viewer=solo?0:state.active;veil=false
  render()
  opening()
 }
@@ -173,7 +173,7 @@ function show(html){
 }
 function guide(){
  show(`<h2>Como jogar</h2><p>Embaralhe as 29 cartas. A mesa separa uma carta fechada antes de distribuir seis para cada lado. Essa reserva não pode ser comprada, revelada nem pontuada. Sua mão está embaixo, a do rival em cima. As duas permanecem fechadas. Toque em uma classe no centro para ampliar seus compostos. No celular, deslize a fileira para ver as demais classes. Escolha uma ação e selecione as cartas. Até confirmar, você pode mudar de ideia.</p>${[1,2,3,4].map(n=>`<div class="explain">${marker(0,n,false)}<div><b>${n} · ${actions[n]}</b><br>${rules[n]}</div></div>`).join('')}
- <p>Cada ação vale uma vez por jogador. O verso cinza indica que já foi usada. Depois de confirmar Oculta ou Corte, consulte suas cartas em segredo. Nos seus próximos turnos, toque no marcador usado para revê-las. Feche a consulta antes de passar o dispositivo. Em Oferta e Pares, ambos conferem os compostos. Toque em uma opção para ver quem recebe cada carta e troque de opção à vontade antes de confirmar. Só a confirmação coloca os compostos nas classes correspondentes.</p>
+ <p>Cada ação vale uma vez por jogador. O verso cinza indica que já foi usada. Depois de confirmar Oculta ou Corte, consulte suas cartas em segredo. Nos seus próximos turnos, toque no marcador usado para revê-las. Feche a consulta antes de passar o dispositivo. Em Oferta e Pares, ambos conferem os compostos. Use Ver mesa para consultar as classes e Voltar à escolha para retomar. Toque em uma opção para ver quem recebe cada carta e troque de opção à vontade antes de confirmar. Só a confirmação coloca os compostos nas classes correspondentes.</p>
  <p>Os medalhões começam no centro de cada carta. Se um jogador lidera, o medalhão vai para o lado dele. Em empate, vale o dono da rodada anterior. Uma classe sem dono fica no centro. Após os oito turnos, só as cartas da ação Oculta são reveladas. A maioria conquista os pontos impressos na classe. Os medalhões passam para a rodada seguinte com seus valores, sem somar o mesmo medalhão duas vezes.</p>
  <p>A rodada tem oito compras, uma por turno. Sobram oito cartas no monte, além da reserva da mesa. O primeiro a controlar 5 das 9 classes no fim de uma rodada vence. Quem começa alterna a cada rodada. Sem maioria após a terceira, vence a maior soma de pontos dos medalhões atuais. Se os pontos empatarem, vence quem tiver mais classes. Se ambas as contagens forem iguais, a partida termina empatada.</p>`)
 }
@@ -228,7 +228,7 @@ function seat(v,j,side){
   const used=v.used[j].includes(i), img=marker(j,i,used)
   const text=actions[i]+(used?' · usada':'')
   const body=img+'<span>'+actions[i]+'</span>'
-  if(bottom&&turn&&used&&i<=2)return btn('private',img+'<span>Ver '+actions[i]+'</span>',i,'action','aria-label="Consultar '+actions[i]+' em segredo"')
+  if(bottom&&turn&&v.phase!=='offer'&&used&&i<=2)return btn('private',img+'<span>Ver '+actions[i]+'</span>',i,'action','aria-label="Consultar '+actions[i]+' em segredo"')
   return playable?btn('action',body,i,'action',`aria-label="${text}" aria-pressed="${n===i}" ${used?'disabled':''}`):`<div class="action" title="${text}">${body}</div>`
  }).join('')
  const hand=Array.from({length:v.hands[j]},(_,i)=>{
@@ -260,7 +260,7 @@ function controls(v){
  return `<section class="mt-dock controls"><div class="mt-dock-head"><b>${n?actions[n]:'Escolha a ação'}</b><span role="status">${tip}</span></div>
  ${n?'<div class="commands">'+btn('action','Cancelar',0)+btn('confirm',`Confirmar ${v.selected.length}/${n}`,'','primary',v.selected.length!==n?'disabled':'')+'</div>':''}</section>`
 }
-let choice=-1
+let choice=-1,viewTable=false
 function offer(v){
  const receiver=actor(v), auto=solo&&receiver===1
  const selected=choice>=0
@@ -272,7 +272,7 @@ function offer(v){
   return btn('take','<strong>'+dest+'</strong><div>'+cards+'</div>',k,'group'+(selected?' p'+j:''),'aria-pressed="'+(choice===k)+'" '+(veil||auto?'disabled':''))
  }).join('')
  const action=veil?btn('ready','Passar para '+who(receiver),'','primary'):btn('apply',auto?'Continuar':'Confirmar escolha','','primary',selected?'':'disabled')
- return '<section class="review" role="dialog" aria-modal="true"><div class="mt-dock"><small>'+actions[v.action]+' · Cartas reveladas para os dois jogadores</small><h2>'+(veil?'Confira a oferta de '+who(v.active):title)+'</h2><div class="choices">'+groups+'</div><div aria-live="polite">'+(selected?(auto?'Confira as cartas de cada lado antes de continuar.':'Você pode mudar a escolha antes de confirmar.'):auto?'Computador escolhendo…':'Quem escolhe recebe a opção selecionada. O restante fica com '+who(v.active)+'.')+'</div>'+action+'</div></section>'
+ return '<section class="review" role="dialog" aria-modal="true"><div class="mt-dock"><small>'+actions[v.action]+' · Cartas reveladas para os dois jogadores</small><h2>'+(veil?'Confira a oferta de '+who(v.active):title)+'</h2><div class="choices">'+groups+'</div><div aria-live="polite">'+(selected?(auto?'Confira as cartas de cada lado antes de continuar.':'Você pode mudar a escolha antes de confirmar.'):auto?'Computador escolhendo…':'Quem escolhe recebe a opção selecionada. O restante fica com '+who(v.active)+'.')+'</div><div class="decision">'+btn('table','Ver mesa')+action+'</div></div></section>'
 }
 function history(v){
  return v.log.filter(e=>e.n<3||e.taken.length).map(e=>`<p>${badge(e.j)} ${actions[e.n]} · ${e.n===1?'Uma carta reservada':e.n===2?'Duas cartas retiradas':who(e.j)+' recebeu '+e.kept.map(label).join(', ')+' · '+who(1-e.j)+' recebeu '+e.taken.map(label).join(', ')}</p>`).reverse().join('')||'<p>Ainda não há ações concluídas.</p>'
@@ -296,6 +296,7 @@ function render(){
  const prev=root.querySelector('.lane')?.scrollLeft||0
  let dock
  if(end)dock=result(v)
+ else if(v.phase==='offer'&&viewTable)dock='<section class="mt-dock resume"><span>'+actions[v.action]+' em pausa</span>'+btn('resume','Voltar à escolha','','primary')+'</section>'
  else if(v.phase==='offer')dock=offer(v)
  else if(veil)dock=`<section class="mt-dock"><h2>Passe o dispositivo para ${who(j)}</h2>${btn('ready',v.phase==='offer'?'Ver oferta':'Assumir turno','','primary')}</section>`
  else if(cpu)dock='<section class="mt-dock"><h2 role="status">Computador escolhendo…</h2></section>'
@@ -307,14 +308,14 @@ function render(){
  const stock=canDraw?btn('draw',pile,'','stock','aria-label="Comprar do monte"'):'<div class="stock">'+pile+'</div>'
  root.innerHTML=`<div class="mt-toolbar"><strong>Rodada ${v.number}/3<br>Turno ${Math.min(8,v.turn+1)}/8</strong><div class="piles">${stock}<span class="reserved" title="Fora da rodada, sem revelar nem pontuar">${art('back','Reserva da mesa, carta fechada')}1 reservada</span></div>${btn('log','Histórico')}</div>${board(v,bottom)}${dock}`
  root.querySelector('.lane').scrollLeft=prev
- if(v.phase==='offer'){
+ if(v.phase==='offer'&&!viewTable){
   for(const el of document.querySelectorAll('.mt-toolbar,.mt-table,.nav-header'))el.inert=true
   one('.review button:not(:disabled)')?.focus({preventScroll:true})
  }else document.querySelector('.nav-header').inert=false
- if(cpu&&!intro&&choice<0){
+ if(cpu&&!intro&&choice<0&&!viewTable){
   clearTimeout(timer)
   timer=setTimeout(()=>{
-   if(intro)return
+   if(intro||viewTable)return
    if(dialog.open){render();return}
    if(state.phase==='offer'){choice=bot(publicView(state))[1];render();return}
    const old=snapshot(),drawing=state.phase==='draw'
@@ -367,6 +368,13 @@ document.addEventListener('click',e=>{
   if(!state||outcome(state))home()
   else show('<h2>Sair da partida?</h2><p>O progresso desta partida será perdido.</p>'+btn('close','Continuar')+' '+btn('exit','Sair'))
  }else if(cmd==='exit'){dialog.close();home()}
+ else if((cmd==='table'||cmd==='resume')&&state?.phase==='offer'){
+  clearTimeout(timer)
+  viewTable=cmd==='table'
+  render()
+  if(viewTable)one('[data-c="resume"]').focus({preventScroll:true})
+  else one('.review [aria-pressed=true]:enabled')?.focus({preventScroll:true})
+ }
  else if(cmd==='prepare')prepare()
  else if(cmd==='mode')setMode(!!i)
  else if(cmd==='start'){

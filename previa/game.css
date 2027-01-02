@@ -229,3 +229,6 @@ button[data-c=private]{text-decoration:underline}
 @media(orientation:portrait) and (min-aspect-ratio:1/2){
  .landscape img{object-fit:contain}
 }
+.decision,.resume{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.resume{position:sticky;bottom:5px;z-index:4}
+@media(max-width:520px){.decision button,.resume button{padding:10px;font-size:13px}.resume{font-size:12px}}

@@ -29,3 +29,5 @@ Em Oferta e Pares os dois participantes veem a revelação. O destinatário pode
 A capa mostra uma paisagem contínua e a assinatura do verso auxiliar. Jogar abre a preparação dos nomes e do modo local. O botão de início retorna à capa.
 
 A consulta privada de Oculta e Corte exige confirmação da ação e um toque separado para mostrar as faces. Os marcadores usados permitem rever as próprias cartas durante o turno. A consulta se fecha antes da passagem do aparelho e volta aos versos ao perder foco. Na mesa compartilhada, o sigilo depende de só o titular olhar o dispositivo. O Corte nunca vai para a mesa. A Oculta é alocada na classe ao final.
+
+Ver mesa minimiza Oferta ou Pares. O atlas e o placar exibem apenas cartas já alocadas. Voltar à escolha preserva os grupos e a seleção sem confirmar.
