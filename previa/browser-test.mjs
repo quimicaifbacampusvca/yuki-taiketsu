@@ -46,7 +46,7 @@ try{
    assert.equal(await p.locator('.seat .action').count(),8)
    assert.equal(await p.locator('.near .slot').count(),before[1]+1)
    assert(await p.locator('.hand img').evaluateAll(els=>els.length>0&&els.every(e=>e.src.endsWith('verso-auxiliar.webp'))))
-   assert(await p.locator('.slot').first().isDisabled())
+   assert(await p.locator('.near .slot').first().isDisabled())
    await click('action',n)
    for(let i=0;i<n;i++)await click('pick',i)
    if(!step++)await proof('mesa')
