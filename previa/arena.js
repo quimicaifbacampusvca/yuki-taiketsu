@@ -1,5 +1,5 @@
-import {fillNames,icon,viewerSeats,portraitSeat,escapeHtml} from './valentia.js'
-import {families,actions,round,nextRound,outcome,publicView,actor,play,bot,score,leader,counts,familyOf} from './engine.mjs'
+import {fillNames,viewerSeats,portraitSeat,escapeHtml} from './valentia.js'
+import {families,actions,round,nextRound,outcome,personalCards,publicView,actor,play,bot,score,leader,counts,familyOf} from './engine.mjs'
 
 const root=document.querySelector('#mesa'), dialog=document.querySelector('#detail')
 const base='../assets/'
@@ -29,20 +29,25 @@ const marker=(j,n,used)=>picture(markers['AB'[j]][n][used?'verso':'frente'],acti
 function home(){
  finishIntro()
  clearTimeout(timer);state=null;veil=false
- root.innerHTML=`<section class="vp-shell vp-local"><div class="vp-grid">
- <section class="vp-panel scene">
- <span class="kicker">Duelo de classes orgânicas</span>
- <h1>Yūki Taiketsu</h1>
- <div class="fan">${[3,2,0,6,8].map((i,k)=>`<div style="--i:${k-2}">${art('verso-'+families[i].id,families[i].guardian)}</div>`).join('')}</div>
- <div class="seals">${families.map((f,i)=>btn('atlas',art('marcador-'+f.id,f.guardian),i)).join('')}</div>
- <p>Explore os nove guardiões pelos medalhões.</p></section>
- <section class="vp-panel vp-form"><span class="kicker">Mesa local · Até 3 rodadas</span><h2>Preparar partida</h2>
- <div class="modes">${btn('mode','Contra o computador',1)}${btn('mode',icon('users')+' Duas pessoas',0)}</div>
+ document.body.dataset.scene='cover'
+ root.innerHTML=`<section class="cover">
+ <picture class="landscape"><source media="(orientation:portrait)" srcset="mata-vertical.webp"><img src="mata.webp" alt="Anhangá, Boitatá, Iara, Curupira, Saci, Cuca, Uirapuru, Caipora e Jaci reunidos na mata à beira do rio." fetchpriority="high"></picture>
+ <h1 class="wordmark">${art('back','Yūki Taiketsu')}</h1>
+ ${btn('prepare','Jogar','','enter')}
+ </section>`
+ window.scrollTo(0,0)
+}
+function prepare(){
+ document.body.dataset.scene='setup'
+ root.innerHTML=`<section class="vp-panel vp-form prepare">
+ <span class="kicker">Mesa local · Até 3 rodadas</span><h2>Preparar partida</h2>
+ <div class="modes">${btn('mode','Contra o computador',1)}${btn('mode','Duas pessoas',0)}</div>
  <input id="mt-count" type="hidden" value="2"><div id="mt-names" class="vp-names"></div>
- <p>Termine uma rodada com 5 das 9 classes para vencer. Até as suas cartas ficam ocultas. Compre uma carta e escolha uma ação.</p>
- <div class="samples">${[1,2,3,4].map(n=>btn('rules',marker(0,n,false)+actions[n])).join('')}</div>
- <small>Das 29 cartas, uma fica reservada de face para baixo. Cada jogador recebe seis e o monte começa com 16.</small>
- ${btn('start',icon('play')+' Iniciar partida','','vp-primary primary')}</section></div></section>`
+ <p>Termine uma rodada com pelo menos 5 das 9 classes para vencer.</p>
+ ${btn('start','Iniciar partida','','vp-primary primary')}
+ <div class="seals">${families.map((f,i)=>btn('atlas',art('marcador-'+f.id,f.guardian),i)).join('')}</div>
+ <small>Toque nos medalhões para conhecer os guardiões.</small>
+ </section>`
  fillNames(root,[names[0],names[1]==='Computador'?'Jogador B':names[1]])
  setMode(solo)
 }
@@ -155,6 +160,7 @@ function motion(old,cmd,i){
 }
 
 function start(fresh=round()){
+ delete document.body.dataset.scene
  clearTimeout(timer)
  choice=-1;state=fresh;viewer=solo?0:state.active;veil=false
  render()
@@ -167,7 +173,7 @@ function show(html){
 }
 function guide(){
  show(`<h2>Como jogar</h2><p>Embaralhe as 29 cartas. A mesa separa uma carta fechada antes de distribuir seis para cada lado. Essa reserva não pode ser comprada, revelada nem pontuada. Sua mão está embaixo, a do rival em cima. As duas permanecem fechadas. Toque em uma classe no centro para ampliar seus compostos. No celular, deslize a fileira para ver as demais classes. Escolha uma ação e selecione as cartas. Até confirmar, você pode mudar de ideia.</p>${[1,2,3,4].map(n=>`<div class="explain">${marker(0,n,false)}<div><b>${n} · ${actions[n]}</b><br>${rules[n]}</div></div>`).join('')}
- <p>Cada ação vale uma vez por jogador. O verso cinza indica que já foi usada. Em Oferta e Pares, ambos conferem os compostos. Toque em uma opção para ver quem recebe cada carta e troque de opção à vontade antes de confirmar. Só a confirmação coloca os compostos nas classes correspondentes.</p>
+ <p>Cada ação vale uma vez por jogador. O verso cinza indica que já foi usada. Depois de confirmar Oculta ou Corte, consulte suas cartas em segredo. Nos seus próximos turnos, toque no marcador usado para revê-las. Feche a consulta antes de passar o dispositivo. Em Oferta e Pares, ambos conferem os compostos. Toque em uma opção para ver quem recebe cada carta e troque de opção à vontade antes de confirmar. Só a confirmação coloca os compostos nas classes correspondentes.</p>
  <p>Os medalhões começam no centro de cada carta. Se um jogador lidera, o medalhão vai para o lado dele. Em empate, vale o dono da rodada anterior. Uma classe sem dono fica no centro. Após os oito turnos, só as cartas da ação Oculta são reveladas. A maioria conquista os pontos impressos na classe. Os medalhões passam para a rodada seguinte com seus valores, sem somar o mesmo medalhão duas vezes.</p>
  <p>A rodada tem oito compras, uma por turno. Sobram oito cartas no monte, além da reserva da mesa. O primeiro a controlar 5 das 9 classes no fim de uma rodada vence. Quem começa alterna a cada rodada. Sem maioria após a terceira, vence a maior soma de pontos dos medalhões atuais. Se os pontos empatarem, vence quem tiver mais classes. Se ambas as contagens forem iguais, a partida termina empatada.</p>`)
 }
@@ -178,6 +184,41 @@ function atlas(i){
  ${rows.map((row,j)=>`<h3>${state?badge(j)+who(j):'Compostos'}</h3><div class="mini">${row.filter(k=>f.cards.includes(k)).map(k=>btn('zoom',art(k,label(k))+label(k),k)).join('')||'Nenhum revelado'}</div>`).join('')}</div></div>
  <div class="row">${btn('atlas','‹ Anterior',(i+8)%9)}${btn('atlas','Próxima ›',(i+1)%9)}</div>`)
 }
+// O painel entra após a confirmação. Só carregamos as faces ao pedir a consulta.
+let privacy=null
+function privatePanel(owner,n,after=null){
+ if(privacy||owner!==viewer||!state.used[owner].includes(n)||![1,2].includes(n))return
+ privacy={owner,n,after}
+ maskPrivate()
+}
+function maskPrivate(){
+ if(!privacy)return
+ const {owner,n,after}=privacy
+ dialog.dataset.private='masked'
+ show(`<h2>${badge(owner)} ${who(owner)} · ${actions[n]}</h2><p>Somente ${who(owner)} deve olhar a tela. Feche a consulta antes de passar o dispositivo.</p>
+ <div class="personal">${art('back','Carta fechada').repeat(n)}</div>
+ <div class="row">${btn('unmask',n===1?'Ver minha carta':'Ver minhas cartas','','primary')}${btn('close',after?'Prosseguir':'Voltar')}</div>`)
+}
+function unmask(){
+ if(!privacy||privacy.owner!==viewer||dialog.dataset.private!=='masked')return
+ const {owner,n}=privacy
+ const cards=personalCards(state,owner,n)
+ dialog.dataset.private='open'
+ show(`<h2>${who(owner)} · ${actions[n]}</h2><p>${n===1?'Vai para a sua classe ao fim da rodada.':'Estas duas cartas ficam fora da pontuação.'}</p>
+ <div class="personal">${cards.map(c=>'<div>'+art(c,label(c))+'<b>'+label(c)+'</b><small>'+familyOf(c).name+'</small></div>').join('')}</div>
+ ${btn('close','Ocultar e continuar','','primary')}`)
+}
+dialog.addEventListener('close',()=>{
+ if(!privacy)return
+ const {after}=privacy
+ privacy=null
+ dialog.replaceChildren()
+ delete dialog.dataset.private
+ after?.()
+})
+window.addEventListener('blur',()=>{if(dialog.open&&privacy)maskPrivate()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog.open&&privacy)maskPrivate()})
+
 function seat(v,j,side){
  const tally=score(v,j),bottom=j===side
  const turn=!veil&&v.phase!=='end'&&actor(v)===j
@@ -187,6 +228,7 @@ function seat(v,j,side){
   const used=v.used[j].includes(i), img=marker(j,i,used)
   const text=actions[i]+(used?' · usada':'')
   const body=img+'<span>'+actions[i]+'</span>'
+  if(bottom&&turn&&used&&i<=2)return btn('private',img+'<span>Ver '+actions[i]+'</span>',i,'action','aria-label="Consultar '+actions[i]+' em segredo"')
   return playable?btn('action',body,i,'action',`aria-label="${text}" aria-pressed="${n===i}" ${used?'disabled':''}`):`<div class="action" title="${text}">${body}</div>`
  }).join('')
  const hand=Array.from({length:v.hands[j]},(_,i)=>{
@@ -297,7 +339,16 @@ function move(cmd,i){
   if(cmd!=='apply'||choice<0)return
   cmd='take';i=choice;choice=-1
  }else if(solo&&before===1||cmd==='take')return
+ const personal=cmd==='confirm'&&state.action<=2?state.action:0
  if(!play(state,cmd,i))return
+ if(personal){
+  privatePanel(before,personal,()=>{
+   if(!solo&&state.phase!=='end')veil=true
+   render()
+   motion(old,cmd,i)
+  })
+  return
+ }
  if(!solo&&state.phase!=='end'&&before!==actor(state))veil=true
  render()
  motion(old,cmd,i)
@@ -309,11 +360,14 @@ document.addEventListener('click',e=>{
  const cmd=el.dataset.c,i=Number(el.dataset.i)
  if(cmd==='skip')finishIntro()
  else if(cmd==='close')dialog.close()
+ else if(cmd==='private'&&!veil&&actor(state)===viewer&&state.phase!=='end'&&state.phase!=='offer')privatePanel(viewer,i)
+ else if(cmd==='unmask')unmask()
  else if(cmd==='rules')guide()
  else if(cmd==='home'){
   if(!state||outcome(state))home()
   else show('<h2>Sair da partida?</h2><p>O progresso desta partida será perdido.</p>'+btn('close','Continuar')+' '+btn('exit','Sair'))
  }else if(cmd==='exit'){dialog.close();home()}
+ else if(cmd==='prepare')prepare()
  else if(cmd==='mode')setMode(!!i)
  else if(cmd==='start'){
   names=Array.from(root.querySelectorAll('#mt-names input'),(input,j)=>input.value.trim()||'Jogador '+'AB'[j])

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
-import {nextRound,outcome,round,actor,play,bot,publicView,score,families,shuffle,leader} from './engine.mjs'
+import {personalCards,nextRound,outcome,round,actor,play,bot,publicView,score,families,shuffle,leader} from './engine.mjs'
 import {viewerSeats,portraitSeat} from './valentia.js'
 for(const seat of viewerSeats(2))assert.equal(portraitSeat(seat.slot,seat.slot).position,'bottom')
 for(const f of families){
@@ -39,7 +39,10 @@ for(let trial=0;trial<500;trial++){
    assert.equal(actor(s),1-s.active)
    assert.equal(s.groups.length,s.action===3?3:2)
   }
+  const takePrivate=s.phase==="select"&&s.action>0&&s.action<3&&s.selected.length===s.action
+  const who=s.active,n=s.action,chosen=s.selected.map(i=>s.hands[who][i])
   assert(play(s,...bot(v,rng)))
+  if(takePrivate){assert.deepEqual(personalCards(s,who,n),chosen);assert(!personalCards(s,1-who,n).some(c=>chosen.includes(c)))}
  }
  assert(limit)
  assert.equal(s.log.length,8)

@@ -98,6 +98,14 @@ export function play(s,cmd,i){
  return true
 }
 // O computador recebe apenas quantidades, ações e ofertas públicas.
+export function personalCards(s,j,n){
+ if((j!==0&&j!==1)||!s.used[j].includes(n))return []
+ if(n===1)return s.phase==='end'?[s.table[j].at(-1)]:s.secret[j].slice()
+ if(n!==2)return []
+ // Cada Corte grava duas cartas consecutivas na ordem do histórico.
+ const i=s.log.filter(e=>e.n===2).findIndex(e=>e.j===j)
+ return i<0?[]:s.discard.slice(i*2,i*2+2)
+}
 export function publicView(s){
  const {hands,secret,discard,reserved,deck,...v}=s
  return {...v,hands:hands.map(h=>h.length),deck:deck.length}

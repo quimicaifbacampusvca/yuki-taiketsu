@@ -25,3 +25,7 @@ Após o oitavo turno e a revelação das duas Ocultas, vence quem controlar pelo
 A abertura animada pode ser pulada pelo botão ou Esc. A preferência de movimento reduzido do dispositivo também desativa as animações.
 
 Em Oferta e Pares os dois participantes veem a revelação. O destinatário pode experimentar opções e conferir os destinatários antes de confirmar. A escolha do computador também aguarda leitura. Os efeitos sobre os medalhões só aparecem após a confirmação.
+
+A capa mostra uma paisagem contínua e a assinatura do verso auxiliar. Jogar abre a preparação dos nomes e do modo local. O botão de início retorna à capa.
+
+A consulta privada de Oculta e Corte exige confirmação da ação e um toque separado para mostrar as faces. Os marcadores usados permitem rever as próprias cartas durante o turno. A consulta se fecha antes da passagem do aparelho e volta aos versos ao perder foco. Na mesa compartilhada, o sigilo depende de só o titular olhar o dispositivo. O Corte nunca vai para a mesa. A Oculta é alocada na classe ao final.

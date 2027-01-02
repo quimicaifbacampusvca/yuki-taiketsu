@@ -17,9 +17,28 @@ try{
    await p.screenshot({path:'proof/'+width+'-'+name+'.png',fullPage:true})
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name)
   }
+  const inspectPrivate=async n=>{
+   const panel=p.locator('dialog[open][data-private]')
+   await panel.waitFor()
+   assert.equal(await panel.locator('img').count(),n)
+   assert(await panel.locator('img').evaluateAll(arr=>arr.every(e=>e.src.endsWith('verso-auxiliar.webp'))))
+   await click('unmask')
+   const faces=await panel.locator('img').evaluateAll(arr=>arr.map(e=>e.src))
+   assert.equal(faces.length,n)
+   assert(faces.every(src=>!src.endsWith('verso-auxiliar.webp')))
+   await panel.locator(sel('close')).last().click()
+   await p.locator('dialog[data-private]').waitFor({state:'detached'})
+   assert.equal(await p.locator('.personal').count(),0)
+   return faces
+  }
   await p.goto('http://127.0.0.1:9000/previa/')
-  await p.waitForSelector(sel('start'))
+  await p.waitForSelector(sel('prepare'))
+  assert.equal(await p.locator('button:visible').count(),1)
   await proof('inicio')
+  await click('prepare')
+  await proof('preparacao')
+  await click('home')
+  await click('prepare')
   await click('mode',0)
   await click('start')
   const handCounts=()=>p.locator('.seat .hand').evaluateAll(els=>els.map(e=>e.querySelectorAll('img').length))
@@ -35,8 +54,14 @@ try{
   await proof('distribuicao')
   await verifyMedals()
   let step=0
+  const privateFaces=new Map()
   for(const n of [3,4,1,2,2,1,4,3]){
    if(await p.locator(sel('ready')).count())await click('ready')
+   const owner=await p.locator('.near .badge').innerText()
+   for(const n of [1,2])if(privateFaces.has(owner+n)){
+    await click('private',n)
+    assert.deepEqual(await inspectPrivate(n),privateFaces.get(owner+n))
+   }
    assert.equal(await p.locator('.reserved img').count(),1)
    assert((await p.locator('.reserved img').getAttribute('src')).endsWith('verso-auxiliar.webp'))
    const before=await handCounts()
@@ -53,6 +78,7 @@ try{
    assert.equal(await p.locator('.near .slot[aria-pressed=true]').count(),n)
    assert.equal(await p.locator('.far .slot[aria-pressed=true]').count(),0)
    await click('confirm')
+   if(n<=2)privateFaces.set(owner+n,await inspectPrivate(n))
    if(n>=3){
     assert.equal(await p.locator('.choices img').count(),n)
     const initial=await p.locator('.allocation img').count()
@@ -73,10 +99,13 @@ try{
   assert.equal(await p.locator('.reserved').innerText(),'1 reservada')
   assert.deepEqual(await handCounts(),[0,0])
   assert.equal(await p.locator('.allocation img').count(),16)
+  const scored=await p.locator('.allocation img').evaluateAll(els=>els.map(e=>e.src))
+  for(const [key,cards] of privateFaces)for(const url of cards)assert.equal(scored.includes(url),key.endsWith('1'))
   await proof('resultado')
   await verifyMedals()
   await click('home')
   if(await p.locator(sel('exit')).count())await click('exit')
+  await click('prepare')
   await click('mode',1)
   await click('start')
   for(const n of [4,2,3,1]){
@@ -84,6 +113,7 @@ try{
    await click('action',n)
    for(let i=0;i<n;i++)await click('pick',i)
    await click('confirm')
+   if(n<=2)await inspectPrivate(n)
    if(n>=3)await click('apply')
    await p.waitForSelector('[data-c="take"]:enabled,[data-c="again"],[data-c="next"],[data-c="draw"]')
    if(await p.locator(sel('take')).count()){
@@ -98,6 +128,7 @@ try{
   assert.equal(await p.locator('.opening').count(),0)
   await p.emulateMedia({reducedMotion:'no-preference'})
   await p.reload()
+  await click('prepare')
   await click('start')
   await p.waitForSelector('.opening')
   await p.waitForTimeout(1580)
@@ -108,6 +139,7 @@ try{
   await click('draw')
   assert(await p.locator('.near .slot').last().evaluate(e=>e.getAnimations().length>0))
   await p.reload()
+  await click('prepare')
   await click('start')
   await click('skip')
   assert.equal(await p.locator('#mesa[inert],.opening').count(),0)

@@ -19,12 +19,6 @@ main{max-width:1320px;margin:auto;padding:8px 2vw 16px}
 .vp-panel,.mt-dock,dialog{box-shadow:0 8px 34px #49384c14;background:var(--paper);border:1px solid #fff9;border-radius:22px}
 .vp-form{justify-content:center;gap:20px}
 .kicker{text-transform:uppercase;font:bold 11px system-ui;letter-spacing:2.3px;color:#835734}
-.scene{text-align:center;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at center,#fff6c4,transparent 60%),linear-gradient(130deg,#ffecd1,#f5dde2 56%,#d5e4f8)}
-.scene h1{font-size:clamp(34px,5vw,68px);letter-spacing:-.055em;font-weight:400;line-height:1}
-.scene p{font-size:13px}
-.fan{width:100%;position:relative;aspect-ratio:1.72;margin:8px 0}
-.fan div{position:absolute;left:36%;width:28%;top:5%;transform-origin:50% 123%;transform:rotate(calc(var(--i)*16deg));filter:drop-shadow(-4px 5px 5px #28132952)}
-.fan img{width:100%;border-radius:6%;outline:1px solid #ffedb3}
 .seals,.modes,.samples,.actions,.hand,.choices,.row,.mini,.results{display:flex;gap:8px;align-items:center;justify-content:center}
 .seals{gap:1%;width:100%}
 .seals button,.action,.samples button,.zone,.slot,.mini button{border:0;background:none;padding:0;min-width:0}
@@ -189,4 +183,49 @@ dialog p,dialog h2,dialog h3{margin:10px 0 16px;overflow-wrap:anywhere}
  .review .choices:has(>.group:nth-child(2):last-child) img{width:auto;height:min(17dvh,152px);margin:0 auto 4px}
  .review .group .badge{height:19px;min-width:19px;font-size:11px}
  .review .mt-dock{gap:7px}
+}
+
+/* A capa usa a assinatura do verso das cartas auxiliares. */
+body[data-scene]{background:#081e21}
+body[data-scene=cover] .nav-header{display:none}
+body[data-scene=cover] main{max-width:none;padding:0}
+.cover{position:relative;height:100dvh;min-height:290px;isolation:isolate;overflow:hidden}
+.landscape,.landscape img,.cover::before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.cover::before{content:"";z-index:-1;background:radial-gradient(ellipse 25% 49% at 50% 47%,#001217bf,#05162080 55%,transparent),linear-gradient(transparent 67%,#04111673)}
+.wordmark{width:min(30vw,53dvh,520px);position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);aspect-ratio:1.55;overflow:hidden;mix-blend-mode:screen}
+.wordmark img{position:absolute;top:50%;left:50%;transform:translate(-50%,-47.7%);width:128%;max-width:none;filter:contrast(1.35) brightness(1.15)}
+.enter{position:absolute;left:50%;top:70%;transform:translate(-50%,-50%);font:clamp(21px,3.4dvh,34px) Georgia,serif;letter-spacing:.055em;padding:.36em 2.2em .46em;color:#fff2ce;background:linear-gradient(#163639f7,#071c20fa);border:1px solid #f3ce81;box-shadow:0 4px 18px #0009,inset 0 0 0 4px #102629,inset 0 0 0 5px #cfad657a;border-radius:4px}
+.enter:before,.enter:after{content:'';position:absolute;width:7px;height:7px;background:#f4ca7a;transform:rotate(45deg);top:calc(50% - 4px);left:20px}
+.enter:after{left:auto;right:20px}
+.enter:enabled:hover,.enter:focus-visible{background:#204445;box-shadow:0 0 20px #e4b56b88;outline:2px solid #ffe9b8;outline-offset:3px}
+body[data-scene=setup]{background:linear-gradient(#09192680,#09192699),url(mata.webp) center/cover fixed}
+.prepare{max-width:475px;margin:clamp(8px,7vh,80px) auto 12px;text-align:center;gap:18px}
+.prepare h2{margin-top:-10px;font:34px Georgia}
+.prepare .seals{margin:4px auto 0}
+.prepare small{margin-top:-10px}
+.prepare .vp-names{text-align:left}
+.prepare .vp-primary{background:#143331;color:#ffedbf}
+@media(orientation:portrait){
+ .wordmark{width:min(54vw,25dvh);top:12%}
+ .enter{top:87%}
+ .cover:before{background:radial-gradient(ellipse 65% 27% at 50% 12%,#001420cf,transparent),linear-gradient(transparent 65%,#03141e99)}
+ body[data-scene=setup]{background-image:linear-gradient(#09192680,#09192699),url(mata-vertical.webp)}
+}
+dialog[data-private]{text-align:center;max-width:540px}
+dialog[data-private]::backdrop{background:#142227}
+dialog[data-private] .row{flex-wrap:wrap}
+.personal{display:flex;justify-content:center;gap:14px;margin:18px auto}
+.personal img{width:min(31vw,25dvh,172px);border-radius:10px;margin:auto}
+.personal div{min-width:0;overflow-wrap:anywhere}
+.personal b,.personal small{display:block;margin-top:5px}
+button[data-c=private]{text-decoration:underline}
+.landscape{background:#04181f}
+.landscape:before{content:"";position:absolute;inset:-5%;background:url(mata.webp) center/cover;filter:blur(22px) brightness(.6);z-index:-3}
+.landscape img{object-fit:contain;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent),linear-gradient(transparent,#000 3%,#000 97%,transparent);mask-composite:intersect}
+@media(orientation:portrait){
+ .landscape:before{background-image:url(mata-vertical.webp)}
+ .landscape img{object-fit:cover}
+}
+@media(orientation:portrait) and (min-aspect-ratio:1/2){
+ .landscape img{object-fit:contain}
 }
