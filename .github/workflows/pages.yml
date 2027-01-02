@@ -21,7 +21,7 @@ jobs:
         if: ${{ hashFiles('previa/index.html') == '' }}
         uses: actions/checkout@v4
         with:
-          ref: 227b307d806efbe42c45fd8d5b23d7e2ea0031aa
+          ref: 4aaced43fd2423988033b640ab0848c9932f2459
           path: piloto
           sparse-checkout: previa
           persist-credentials: false
@@ -34,6 +34,9 @@ jobs:
           node previa/test.mjs
           mkdir -p site/previa site/assets/marcadores-acao
           cp previa/{index.html,arena.js,engine.mjs,valentia.js,game.css,valentia.css} site/previa/
+          # Uma publicação nova deve carregar o motor e a interface da mesma revisão.
+          sed -i -E "s/(arena.js|game.css|valentia.css)\"/\1?v=${GITHUB_SHA}\"/g" site/previa/index.html
+          sed -i -E "s/(engine.mjs|valentia.js)'/\1?v=${GITHUB_SHA}'/g" site/previa/arena.js
           cp assets/marcadores-acao/manifest.json site/assets/marcadores-acao/
           echo '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./previa/"><title>Yūki Taiketsu</title><a href="./previa/">Jogar Yūki Taiketsu</a></html>' > site/index.html
           npm install --no-save --no-audit --no-fund sharp@0.34.3
