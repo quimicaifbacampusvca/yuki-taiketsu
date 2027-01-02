@@ -1,0 +1,50 @@
+/* Valentia: navegação, preparação local e estrutura da mesa. */
+.nav-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  gap: 8px;
+  background: #f5ede1;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 16px;
+  text-align: center;
+}
+/* Layout hierarchy adapted from Raízes da Matéria home-lobby-v4, play-modes-v2 and library-workspace. */
+.nav-header {
+  min-height: 58px;
+  padding: 5px clamp(8px, 2vw, 24px);
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+.nav-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.vp-shell{max-width:1160px;margin:clamp(8px,3vh,32px) auto;display:grid;gap:12px;min-width:0}
+.vp-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.vp-panel{min-width:0;display:flex;flex-direction:column;gap:14px;padding:clamp(14px,2.3vw,28px);border:1px solid #d3bdb1;border-radius:14px;background:#fffaf3}
+.vp-panel h2{margin:0;font-size:clamp(21px,2.2vw,30px)}
+.vp-panel p{margin:0;line-height:1.45;overflow-wrap:anywhere}
+.vp-form form,.vp-form{display:flex;flex-direction:column;gap:14px}
+.vp-form form{flex:1}
+.vp-form label{display:grid;gap:6px;font-weight:600;min-width:0}
+.vp-form [hidden]{display:none!important}
+.vp-form input,.vp-form select{width:100%;min-width:0;min-height:44px}
+.vp-primary{margin-top:auto;min-height:48px;width:100%;font-weight:700}
+.vp-panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vp-seat-mark,.vp-number{display:grid;place-items:center;width:36px;height:36px;background:#ead8cb;border-radius:50%;font-weight:700}
+.vp-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vp-names label{grid-template-columns:32px minmax(0,1fr);align-items:center;font-weight:400}
+.vp-number{width:30px;height:30px}
+.mt-toolbar {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.85rem;min-height:34px;}
+.mt-toolbar [role=status] {text-align:center;min-width:0;overflow-wrap:anywhere;}
+.mt-table {position:relative;isolation:isolate;width:min(100%,calc(max(450px,100dvh - 155px)*1.78));max-width:1280px;aspect-ratio:1.78;margin:0 auto;container-type:inline-size;}
+.mt-surface {position:absolute;inset:0;z-index:-1;border:5px solid #b9916f;border-radius:24px;background:#f7e5ca;box-shadow:0 7px #ad8160,0 12px #87644e,0 16px 14px #674c3b55;overflow:hidden;}
+ .mt-dock {display:grid;gap:7px;padding:8px 6px;margin:3px 4px 0;border-top:1px solid #b9916f80;}
+ .mt-dock-head {display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:.8rem;}
+.mt-toolbar strong{white-space:normal}.mt-toolbar{flex-wrap:wrap}
