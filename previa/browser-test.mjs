@@ -66,6 +66,7 @@ try{
   await proof('resultado')
   await verifyMedals()
   await click('home')
+  if(await p.locator(sel('exit')).count())await click('exit')
   await click('mode',1)
   await click('start')
   for(const n of [4,2,3,1]){
