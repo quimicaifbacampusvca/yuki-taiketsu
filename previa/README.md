@@ -23,3 +23,5 @@ As duas mãos aparecem fechadas, com os quatro marcadores de ação de cada joga
 Após o oitavo turno e a revelação das duas Ocultas, vence quem controlar pelo menos cinco das nove classes. Sem maioria, os donos dos medalhões são mantidos e as cartas e ações são preparadas de novo. A começa a primeira e a terceira rodada e B começa a segunda. Só após três rodadas sem maioria se comparam os pontos dos medalhões atuais, depois o número de classes. Se ambos forem iguais, há empate.
 
 A abertura animada pode ser pulada pelo botão ou Esc. A preferência de movimento reduzido do dispositivo também desativa as animações.
+
+Em Oferta e Pares os dois participantes veem a revelação. O destinatário pode experimentar opções e conferir a previsão por classe antes de confirmar. A escolha do computador também aguarda leitura. A projeção considera apenas os compostos públicos e não altera o placar.

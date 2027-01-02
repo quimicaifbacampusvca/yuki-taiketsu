@@ -54,9 +54,16 @@ try{
    assert.equal(await p.locator('.far .slot[aria-pressed=true]').count(),0)
    await click('confirm')
    if(n>=3){
+    assert.equal(await p.locator('.choices img').count(),n)
+    const initial=await p.locator('.allocation img').count()
     await click('ready')
-    if(n===4)await proof('pares')
+    assert(await p.locator(sel('apply')).isDisabled())
+    await click('take',1)
     await click('take',0)
+    assert.equal(await p.locator('.allocation img').count(),initial)
+    if(n===4)await proof('pares')
+    await click('apply')
+    assert(await p.locator('.allocation img').count()>=initial+n)
    }
   }
   assert.equal(await p.locator('.piles span').first().innerText(),'Monte · 8')
@@ -74,8 +81,12 @@ try{
    await click('action',n)
    for(let i=0;i<n;i++)await click('pick',i)
    await click('confirm')
-   await p.waitForSelector('[data-c="take"],[data-c="again"],[data-c="next"],[data-c="draw"]')
-   if(await p.locator(sel('take')).count())await click('take',0)
+   if(n>=3)await click('apply')
+   await p.waitForSelector('[data-c="take"]:enabled,[data-c="again"],[data-c="next"],[data-c="draw"]')
+   if(await p.locator(sel('take')).count()){
+    await click('take',0)
+    await click('apply')
+   }
   }
   await p.waitForSelector(sel('again')+','+sel('next'))
   assert.deepEqual(errors,[])
