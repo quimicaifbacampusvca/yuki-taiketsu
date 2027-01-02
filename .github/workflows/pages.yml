@@ -21,7 +21,7 @@ jobs:
         if: ${{ hashFiles('previa/index.html') == '' }}
         uses: actions/checkout@v4
         with:
-          ref: 5eb73e02a029a741e60a746426dc556d79916eca
+          ref: c9cb028ded6d9e0cd6b74ff27e9cf9c7aaffd8a0
           path: piloto
           sparse-checkout: previa
           persist-credentials: false
@@ -33,7 +33,7 @@ jobs:
           if [ ! -f previa/index.html ]; then cp -R piloto/previa previa; fi
           node previa/test.mjs
           mkdir -p site/previa site/assets/marcadores-acao
-          cp previa/{index.html,arena.js,engine.mjs,valentia.js,game.css,valentia.css} site/previa/
+          cp previa/{index.html,arena.js,engine.mjs,valentia.js,game.css,valentia.css,mata.webp,mata-vertical.webp} site/previa/
           # Uma publicação nova deve carregar o motor e a interface da mesma revisão.
           sed -i -E "s/(arena.js|game.css|valentia.css)\"/\1?v=${GITHUB_SHA}\"/g" site/previa/index.html
           sed -i -E "s/(engine.mjs|valentia.js)'/\1?v=${GITHUB_SHA}'/g" site/previa/arena.js
