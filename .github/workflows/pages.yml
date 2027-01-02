@@ -1,0 +1,71 @@
+name: Publicar prévia no GitHub Pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pages.yml', 'previa/**', 'assets/**']
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Usar a revisão testada do PR 1 até a integração da arena
+        if: ${{ hashFiles('previa/index.html') == '' }}
+        uses: actions/checkout@v4
+        with:
+          ref: 227b307d806efbe42c45fd8d5b23d7e2ea0031aa
+          path: piloto
+          sparse-checkout: previa
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Testar o motor e preparar apenas os arquivos do jogo
+        run: |
+          if [ ! -f previa/index.html ]; then cp -R piloto/previa previa; fi
+          node previa/test.mjs
+          mkdir -p site/previa site/assets/marcadores-acao
+          cp previa/{index.html,arena.js,engine.mjs,valentia.js,game.css,valentia.css} site/previa/
+          cp assets/marcadores-acao/manifest.json site/assets/marcadores-acao/
+          echo '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./previa/"><title>Yūki Taiketsu</title><a href="./previa/">Jogar Yūki Taiketsu</a></html>' > site/index.html
+          npm install --no-save --no-audit --no-fund sharp@0.34.3
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'
+          import path from 'node:path'
+          import sharp from 'sharp'
+          for (const folder of ['cartas','marcadores-acao']) {
+            const dir='assets/'+folder
+            for (const file of fs.readdirSync(dir,{recursive:true}).filter(f=>f.endsWith('.webp'))) {
+              const src=path.join(dir,file)
+              const width=folder==='marcadores-acao'?220:file.includes('marcador-')?180:file.includes('verso-')?380:560
+              fs.mkdirSync(path.dirname('site/'+src),{recursive:true})
+              await sharp(src).resize({width,withoutEnlargement:true}).webp({quality:85}).toFile('site/'+src)
+            }
+          }
+          JS
+          du -sh site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  publicar:
+    needs: preparar
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar a mesa
+        id: deployment
+        uses: actions/deploy-pages@v4
