@@ -24,6 +24,8 @@ try{
   await click('start')
   for(const n of [3,4,1,2,2,1,4,3]){
    if(await p.locator(sel('ready')).count())await click('ready')
+   assert.equal(await p.locator('.reserved img').count(),1)
+   assert((await p.locator('.reserved img').getAttribute('src')).endsWith('verso-auxiliar.webp'))
    await click('draw')
    assert(await p.locator('.hand img').evaluateAll(els=>els.length>0&&els.every(e=>e.src.endsWith('verso-auxiliar.webp'))))
    assert(await p.locator('.slot').first().isDisabled())
@@ -37,6 +39,8 @@ try{
     await click('take',0)
    }
   }
+  assert.equal(await p.locator('.piles span').first().innerText(),'Monte · 8')
+  assert.equal(await p.locator('.reserved').innerText(),'1 reservada')
   await proof('resultado')
   await click('home')
   await click('mode',1)

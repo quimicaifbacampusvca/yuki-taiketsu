@@ -12,15 +12,20 @@ let seed=723
 const rng=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
 for(let trial=0;trial<500;trial++){
  const s=round(rng)
- assert.equal(s.out.length,9)
- assert.equal(s.deck.length,8)
+ const reserved=s.reserved
+ assert(families.some(f=>f.cards.includes(reserved)))
+ assert.deepEqual(s.hands.map(h=>h.length),[6,6])
+ assert.equal(s.deck.length,16)
+ assert.equal(new Set([reserved,...s.hands.flat(),...s.deck]).size,29)
  assert(!play(s,'pick',0))
  assert(!play(s,'take',0))
  assert(!play(s,'confirm'))
  let limit=80
  while(s.phase!=='end'&&--limit){
   const v=publicView(s),json=JSON.stringify(v)
-  for(const c of [...s.out,...s.deck,...s.hands.flat(),...s.secret.flat(),...s.discard])assert(!json.includes('"'+c+'"'))
+  assert.equal(s.reserved,reserved)
+  assert(!("reserved" in v))
+  for(const c of [reserved,...s.deck,...s.hands.flat(),...s.secret.flat(),...s.discard])assert(!json.includes('"'+c+'"'))
   if(s.phase==='select'){
    assert(!play(s,'draw'))
    assert(!play(s,'pick',-1))
@@ -40,8 +45,11 @@ for(let trial=0;trial<500;trial++){
  assert.equal(s.log.length,8)
  assert.equal(s.table.flat().length,16)
  assert.equal(s.discard.length,4)
- assert.equal(s.hands.flat().length+s.deck.length,0)
- assert.equal(new Set([...s.table.flat(),...s.out,...s.discard]).size,29)
+ assert.equal(s.hands.flat().length,0)
+ assert.equal(s.deck.length,8)
+ assert.equal(s.reserved,reserved)
+ assert(!JSON.stringify(publicView(s)).includes(JSON.stringify(reserved)))
+ assert.equal(new Set([...s.table.flat(),reserved,...s.deck,...s.discard]).size,29)
  for(const j of [0,1])assert.deepEqual([...s.used[j]].sort(),[1,2,3,4])
  assert.equal(score(s,0).points+score(s,1).points,29-families.filter(f=>leader(s,f)===-1).reduce((sum,f)=>sum+f.cards.length,0))
 }

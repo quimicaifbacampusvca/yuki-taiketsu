@@ -40,7 +40,7 @@ function home(){
  <input id="mt-count" type="hidden" value="2"><div id="mt-names" class="vp-names"></div>
  <p>Conquiste classes reunindo mais compostos que o rival. Até as suas cartas ficam ocultas. Escolha uma ação para começar.</p>
  <div class="samples">${[1,2,3,4].map(n=>btn('rules',marker(0,n,false)+actions[n])).join('')}</div>
- <small>Prévia experimental · 20 dos 29 compostos são sorteados. Os outros 9 ficam fora em segredo.</small>
+ <small>Das 29 cartas, uma fica reservada de face para baixo. Cada jogador recebe seis e o monte começa com 16.</small>
  ${btn('start',icon('play')+' Iniciar rodada','','vp-primary primary')}</section></div></section>`
  fillNames(root,[names[0],names[1]==='Computador'?'Jogador B':names[1]])
  setMode(solo)
@@ -64,10 +64,10 @@ function show(html){
  dialog.scrollTop=0
 }
 function guide(){
- show(`<h2>Como jogar</h2><p>Seis cartas para cada lado e oito compras. Ninguém pode espiar a mão. Escolha uma ação e selecione as cartas. Até confirmar, você pode mudar de ideia.</p>${[1,2,3,4].map(n=>`<div class="explain">${marker(0,n,false)}<div><b>${n} · ${actions[n]}</b><br>${rules[n]}</div></div>`).join('')}
+ show(`<h2>Como jogar</h2><p>Embaralhe as 29 cartas. A mesa separa uma carta fechada antes de distribuir seis para cada lado. Essa reserva não pode ser comprada, revelada nem pontuada. Ninguém pode espiar a mão. Escolha uma ação e selecione as cartas. Até confirmar, você pode mudar de ideia.</p>${[1,2,3,4].map(n=>`<div class="explain">${marker(0,n,false)}<div><b>${n} · ${actions[n]}</b><br>${rules[n]}</div></div>`).join('')}
  <p>Cada ação vale uma vez por jogador. O verso cinza indica que já foi usada. Os compostos revelados vão para as classes correspondentes.</p>
- <p>O medalhão indica a liderança provisória. Após os oito turnos, as duas reservas são reveladas. A maioria conquista os pontos impressos na classe. Empates ficam neutros.</p>
- <p>Teste de uma rodada independente com 20 de 29 cartas. Compare pontos e classes no fim. A condição de vitória da partida completa continua em revisão.</p>`)
+ <p>O medalhão indica a liderança provisória. Após os oito turnos, só as cartas da ação Oculta são reveladas. A maioria conquista os pontos impressos na classe. Empates ficam neutros.</p>
+ <p>A rodada tem oito compras, uma por turno. Sobram oito cartas no monte, além da reserva da mesa. Compare pontos e classes no fim. A condição de vitória da partida completa continua em revisão.</p>`)
 }
 function atlas(i){
  const f=families[i]
@@ -112,7 +112,7 @@ function history(v){
 function result(v){
  return `<section class="mt-dock"><h2>Resultado da rodada</h2><div class="results">${[0,1].map(j=>{
   const scoreJ=score(v,j),card=v.table[j].at(-1)
-  return `<div>${art(card,label(card))}<div>${badge(j)} ${who(j)}<h3>${scoreJ.points} pontos · ${scoreJ.classes} classes</h3>Reserva revelada · ${label(card)}</div></div>`
+  return `<div>${art(card,label(card))}<div>${badge(j)} ${who(j)}<h3>${scoreJ.points} pontos · ${scoreJ.classes} classes</h3>Oculta revelada · ${label(card)}</div></div>`
  }).join('')}</div><div class="row">${btn('again','Jogar de novo','','primary')}${btn('home','Início')}</div></section>`
 }
 function render(){
@@ -129,7 +129,7 @@ function render(){
  else if(v.phase==='draw')dock=`<section class="mt-dock draw">${art('back','Monte')}<div><h2>Vez de ${who(j)}</h2><p>Compre uma carta sem olhar.</p></div>${btn('draw','Comprar carta','','primary')}</section>`
  else if(v.phase==='offer')dock=offer(v)
  else dock=controls(v)
- root.innerHTML=`<div class="mt-toolbar"><strong>Turno ${Math.min(8,v.turn+1)} de 8</strong><span>${end?'Placar final':'Monte · '+v.deck+' restantes'}</span>${btn('log','Histórico')}</div>${board(v,bottom)}${dock}`
+ root.innerHTML=`<div class="mt-toolbar"><strong>Turno ${Math.min(8,v.turn+1)} de 8</strong><div class="piles"><span>Monte · ${v.deck}</span><span class="reserved" title="Fora da rodada, sem revelar nem pontuar">${art('back','Reserva da mesa, carta fechada')}1 reservada</span></div>${btn('log','Histórico')}</div>${board(v,bottom)}${dock}`
  root.querySelector('.lane').scrollLeft=prev
  if(cpu){
   clearTimeout(timer)

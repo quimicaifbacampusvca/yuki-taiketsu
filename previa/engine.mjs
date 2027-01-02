@@ -21,8 +21,9 @@ export function shuffle(items,random=Math.random){
 }
 export function round(random=Math.random){
  const deck=shuffle(families.flatMap(f=>f.cards),random)
- const out=deck.splice(0,9), hands=[deck.splice(0,6),deck.splice(0,6)]
- return {deck,out,hands,used:[[],[]],table:[[],[]],secret:[[],[]],discard:[],
+ const reserved=deck.pop()
+ const hands=[deck.splice(0,6),deck.splice(0,6)]
+ return {deck,reserved,hands,used:[[],[]],table:[[],[]],secret:[[],[]],discard:[],
   turn:0,active:0,phase:'draw',groups:[],action:0,selected:[],log:[]}
 }
 export const actor=s=>s.phase==='offer'?1-s.active:s.active
@@ -80,7 +81,7 @@ export function play(s,cmd,i){
 }
 // O computador recebe apenas quantidades, ações e ofertas públicas.
 export function publicView(s){
- const {hands,secret,discard,out,deck,...v}=s
+ const {hands,secret,discard,reserved,deck,...v}=s
  return {...v,hands:hands.map(h=>h.length),deck:deck.length}
 }
 export function bot(v,random=Math.random){

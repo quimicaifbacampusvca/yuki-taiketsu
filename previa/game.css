@@ -98,3 +98,11 @@ dialog p,dialog h2,dialog h3{margin:10px 0 16px;overflow-wrap:anywhere}
  .modes button{font-size:12px}.mt-toolbar{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.piles,.reserved{display:flex;align-items:center;gap:12px}
+.reserved{gap:6px;border-left:1px solid #a78e80;padding-left:12px}
+.reserved img{width:24px;border-radius:3px;transform:rotate(-6deg);box-shadow:0 1px 3px #382f3a44}
+@media(max-width:480px){
+ .piles{gap:5px}.reserved{gap:4px;padding-left:5px}.reserved img{width:19px}
+ .mt-toolbar{font-size:11px;gap:3px;padding-inline:1px}.mt-toolbar button{padding:6px}
+}
